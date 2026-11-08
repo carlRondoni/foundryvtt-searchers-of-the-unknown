@@ -36,16 +36,41 @@ Hooks.on("createCombatant", (combatant, options, userId) => {
   combatant.parent.createEmbeddedDocuments("Combatant", extra, { sotuExtra: true });
 });
 
-// Botón "Daño" dentro de los mensajes de ataque
+// Botones de los mensajes de chat: "Daño" (en los ataques) y "Aplicar" (en el daño)
 Hooks.on("renderChatMessageHTML", (message, html) => {
+  const esc = foundry.utils.escapeHTML;
+
   html.querySelectorAll("[data-sotu-damage]").forEach(btn => {
     btn.addEventListener("click", async () => {
       const actor = await fromUuid(btn.dataset.actorUuid);
       const roll = await new Roll(btn.dataset.sotuDamage).evaluate();
-      await roll.toMessage({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        flavor: loc("SOTU.Chat.DamageFlavor")
-      });
+      const { targetUuid, targetName } = btn.dataset;
+      // Los ataques de antes de la 0.8.0 no guardan el objetivo: sin botón Aplicar
+      let flavor = loc("SOTU.Chat.DamageFlavor");
+      if (targetUuid) {
+        const name = esc(targetName ?? "");
+        const apply = `<button type="button" data-sotu-apply="${roll.total}" data-target-uuid="${targetUuid}">`
+          + `${loc("SOTU.Chat.ApplyDamage", { n: roll.total, name })}</button>`;
+        flavor = `${loc("SOTU.Chat.DamageTo", { name })}<br>${apply}`;
+      }
+      await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor });
+    });
+  });
+
+  html.querySelectorAll("[data-sotu-apply]").forEach(btn => {
+    if (message.getFlag(SYSTEM_ID, "applied")) {
+      btn.disabled = true;
+      btn.textContent = loc("SOTU.Chat.DamageApplied");
+      return;
+    }
+    btn.addEventListener("click", async () => {
+      const target = await fromUuid(btn.dataset.targetUuid);
+      if (!target) return;
+      if (!target.isOwner) return ui.notifications.warn(loc("SOTU.Notify.ApplyNotOwner", { name: target.name }));
+      btn.disabled = true;
+      await target.update({ "system.hp.value": target.system.hp.value - Number(btn.dataset.sotuApply) });
+      // Marca el mensaje para que nadie lo aplique dos veces (requiere poder editar el mensaje)
+      if (message.isOwner) await message.setFlag(SYSTEM_ID, "applied", true);
     });
   });
 });

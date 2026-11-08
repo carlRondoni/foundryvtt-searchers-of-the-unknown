@@ -4,6 +4,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow `0.MINOR.PATCH` (new feature → minor, fix → patch).
 
+## [0.8.0] - Combat improvements
+
+### Added
+- The damage roll of an attack shows an **Apply N to <target>** button that subtracts the damage from the target's HP. Only the GM or the target's owner can use it, and once applied it shows as **Applied** for everyone.
+- A monster at 0 HP or less is marked as **dead**: skull over its token, defeated in the Combat Tracker, and "Dead" in red on its sheet. The mark is removed if it gets back above 0 HP.
+
+### Changed
+- **Attacking requires a target**: without a targeted token (hover over it and press T), the attack is not rolled and a warning explains how to target. The attack message shows the target's name.
+
 ## [0.7.0] - Easy actions, initiative per attack, scrolls and starting weapons
 
 ### Added

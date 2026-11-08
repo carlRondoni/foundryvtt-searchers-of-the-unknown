@@ -49,6 +49,7 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system: actor.system,
       isCharacter,
       wounded: actor.wounded,
+      dead: actor.dead,
       canLevelUp: isCharacter && actor.system.xp >= actor.system.xpNeeded,
       tabs: [
         { id: "sheet", label: loc("SOTU.Sheet.TabSheet"), active: this.#tab === "sheet" },

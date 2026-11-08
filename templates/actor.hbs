@@ -29,7 +29,7 @@
         {{#if isCharacter}}<span class="big">{{system.attacks}}</span>
         {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1">{{/if}}
       </div>
-      <div class="stat hp {{#if wounded}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if wounded}} · {{localize 'SOTU.Sheet.Wounded'}}{{/if}}</label>
+      <div class="stat hp {{#if wounded}}wounded{{/if}}{{#if dead}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if wounded}} · {{localize 'SOTU.Sheet.Wounded'}}{{/if}}{{#if dead}} · {{localize 'SOTU.Sheet.Dead'}}{{/if}}</label>
         <span class="hp-inputs">
           <input type="number" name="system.hp.value" value="{{system.hp.value}}">
           /

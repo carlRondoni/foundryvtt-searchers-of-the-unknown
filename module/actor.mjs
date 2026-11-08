@@ -13,12 +13,19 @@ export class SotuActor extends Actor {
     return this.type === "character" && this.system.hp.value < 0;
   }
 
-  /** Marca el token como "Sangrando" mientras el PJ esté herido. */
+  /** Muerto: monstruo a 0 PG o menos. */
+  get dead() {
+    return this.type === "monster" && this.system.hp.value <= 0;
+  }
+
+  /** Estados del token según los PG: PJ herido → "Sangrando"; monstruo a 0 PG → muerto (derrotado). */
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     // Solo el cliente que hizo el cambio, para no repetirlo en cada jugador conectado
-    if (userId !== game.user.id || this.type !== "character" || changed.system?.hp === undefined) return;
-    this.toggleStatusEffect("bleeding", { active: this.wounded });
+    if (userId !== game.user.id || changed.system?.hp === undefined) return;
+    if (this.type === "character") this.toggleStatusEffect("bleeding", { active: this.wounded });
+    // El estado de derrota marca también al combatiente como derrotado en el Combat Tracker
+    else this.toggleStatusEffect(CONFIG.specialStatusEffects.DEFEATED, { active: this.dead, overlay: true });
   }
 
   get speaker() {
@@ -47,26 +54,26 @@ export class SotuActor extends Actor {
     return this.rollUnder(loc("SOTU.Chat.Save"), this.system.hd + 4);
   }
 
-  /** Ataque: d20 <= CA del objetivo + nivel. Usa el objetivo marcado (T) si existe. */
+  /** Ataque: d20 <= CA del objetivo + nivel. Exige un token marcado como objetivo (T). */
   async attack(weapon = null) {
+    const target = game.user.targets.first()?.actor;
+    const targetAC = target?.system?.ac;
+    if (!Number.isFinite(targetAC)) return ui.notifications.warn(loc("SOTU.Notify.NoTarget"));
+
     const hd = this.system.hd;
-    const targetAC = game.user.targets.first()?.actor?.system?.ac;
-    const hasTarget = Number.isFinite(targetAC);
+    const need = targetAC + hd;
     const roll = await new Roll("1d20").evaluate();
     const damage = weapon?.system.damage ?? this.system.damage ?? "1d4";
-    const label = weapon ? loc("SOTU.Chat.AttackWith", { weapon: weapon.name }) : loc("SOTU.Chat.Attack");
-
-    let result;
-    if (hasTarget) {
-      const need = targetAC + hd;
-      result = loc("SOTU.Chat.HitNeed", {
-        ac: targetAC, hd, need, result: loc(roll.total <= need ? "SOTU.Chat.Hit" : "SOTU.Chat.Miss")
-      });
-    } else {
-      result = loc("SOTU.Chat.HitIf", { hd });
-    }
-    const btn = `<button type="button" data-sotu-damage="${damage}" data-actor-uuid="${this.uuid}">${loc("SOTU.Chat.DamageButton", { dice: damage })}</button>`;
-    await roll.toMessage({ speaker: this.speaker, flavor: `<b>${label}</b><br>${result}<br>${btn}` });
+    const esc = foundry.utils.escapeHTML;
+    const label = weapon ? loc("SOTU.Chat.AttackWith", { weapon: esc(weapon.name) }) : loc("SOTU.Chat.Attack");
+    const result = loc("SOTU.Chat.HitNeed", {
+      ac: targetAC, hd, need, result: loc(roll.total <= need ? "SOTU.Chat.Hit" : "SOTU.Chat.Miss")
+    });
+    // El objetivo queda guardado en el botón, aunque luego se marque otro
+    const btn = `<button type="button" data-sotu-damage="${damage}" data-actor-uuid="${this.uuid}"`
+      + ` data-target-uuid="${target.uuid}" data-target-name="${esc(target.name)}">`
+      + `${loc("SOTU.Chat.DamageButton", { dice: damage })}</button>`;
+    await roll.toMessage({ speaker: this.speaker, flavor: `<b>${label}</b> → ${esc(target.name)}<br>${result}<br>${btn}` });
   }
 
   /** Peligros: 1d8 (mata a un hombre), 2d8 (caballo), 4d8 (ogro) */

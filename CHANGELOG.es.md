@@ -4,6 +4,15 @@
 
 Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen `0.MINOR.PATCH` (función nueva → minor, corrección → patch).
 
+## [0.8.0] - Mejoras en el combate
+
+### Añadido
+- La tirada de daño de un ataque muestra un botón **Aplicar N a <objetivo>** que resta el daño de los PG del objetivo. Solo puede usarlo el DJ o el dueño del objetivo, y una vez aplicado aparece como **Aplicado** para todos.
+- Un monstruo a 0 PG o menos se marca como **muerto**: calavera sobre su token, derrotado en el *Combat Tracker* y "Muerto" en rojo en su ficha. La marca se quita si vuelve a tener más de 0 PG.
+
+### Cambiado
+- **Atacar exige un objetivo**: sin un token marcado (pasa el ratón por encima y pulsa T), el ataque no se tira y un aviso explica cómo marcarlo. El mensaje de ataque muestra el nombre del objetivo.
+
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales
 
 ### Añadido
