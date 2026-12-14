@@ -7,11 +7,21 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 ## [0.8.0] - Mejoras en el combate
 
 ### Añadido
-- La tirada de daño de un ataque muestra un botón **Aplicar N a <objetivo>** que resta el daño de los PG del objetivo. Solo puede usarlo el DJ o el dueño del objetivo, y una vez aplicado aparece como **Aplicado** para todos.
-- Un monstruo a 0 PG o menos se marca como **muerto**: calavera sobre su token, derrotado en el *Combat Tracker* y "Muerto" en rojo en su ficha. La marca se quita si vuelve a tener más de 0 PG.
+- **Aplicar daño**: la tirada de daño de un ataque muestra un botón **Aplicar N a <objetivo>** que lo resta de los PG del objetivo. Solo puede usarlo el DJ, y una vez.
+- **Personajes inconscientes**: un personaje a 0 PG o menos (una vez tirados sus PG) recibe el estado *Inconsciente* y "Inconsciente" en la ficha (y además *Sangrando* y "Herido" por debajo de 0).
+- **Monstruos muertos**: un monstruo a 0 PG o menos recibe una calavera sobre su token, queda derrotado en el *Combat Tracker* y muestra "Muerto" en su ficha. La marca se quita si vuelve a tener más de 0 PG. Cualquier curación quita también la marca de derrotado puesta por una moral fallida.
+- **Ataque extra**: cuando un personaje mata a un monstruo con daño aplicado, el chat le recuerda que puede hacer otro ataque al final del asalto.
+- **Aviso de primera baja** para el DJ (en privado): el primer personaje o monstruo que cae en cada combate recuerda al DJ que los monstruos comprueban moral (una vez por combate).
+- **Moral fallida**: marca todas las entradas del monstruo como derrotadas en el *Combat Tracker* del combate en que está, sin calavera, y un monstruo en retirada así ya no puede ser atacado.
+- **Resumen de fin de combate** para el DJ (en privado): monstruos derrotados y sus PX (100 por DG), con botones para **repartir los PX** entre los personajes del combate y para el **descanso del grupo** (los que están por debajo de 0 PG siguen necesitando descanso largo). Los PX de un monstruo muerto no se pierden aunque se borre su token antes del final, y cada token cuenta por separado. Si no queda ningún personaje en pie (o no había ninguno en el combate), el resumen dice **TPK**, lista los monstruos derrotados y sus PX, y no lleva botones.
+- **PX que faltan para subir de nivel**: junto al campo de PX la ficha muestra cuántos faltan («faltan 1500») o «¡listo para subir!».
+- **Línea en el Combat Tracker** bajo cada combatiente, al estilo de las reglas: CA · DG · #AT · D.
 
 ### Cambiado
-- **Atacar exige un objetivo**: sin un token marcado (pasa el ratón por encima y pulsa T), el ataque no se tira y un aviso explica cómo marcarlo. El mensaje de ataque muestra el nombre del objetivo.
+- **Atacar exige un objetivo**: sin un token marcado (pasa el ratón por encima y pulsa T), con varios objetivos o contra uno que ya está fuera de combate, el ataque no se tira y un aviso explica por qué. Un personaje a 0 PG o menos, o un monstruo muerto, no puede atacar.
+- El mensaje de ataque muestra el nombre del objetivo, y el **botón de daño solo aparece con un impacto**. Se tira una vez, y solo puede hacerlo el dueño del atacante o el DJ (nadie si el atacante ya no existe).
+- Los botones del chat de un solo uso reclaman su uso antes de actuar, así que dos pulsaciones rápidas no repiten la acción.
+- **Los pergaminos ya no tiran daño**: conservan nombre, nivel del conjuro y descripción, y su efecto se resuelve a mano. Un personaje inconsciente no puede usarlos.
 
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales
 

@@ -15,12 +15,15 @@ The interface is **bilingual (English / Spanish)** and follows each user's Found
 - **AC and MV are calculated** from armor and shield.
 - Characters start at **level 1 and roll 1d8 HP**. On level up, all hit dice are re-rolled and the better total is kept.
 - Number of attacks by level (1, 2 at level 5, 3 at level 9...).
-- Built-in rolls: **attack** (d20 ≤ target AC + level; first target a token with **T**, then apply the damage to it from the chat), **stealth and stunts** (with an **easy** 1d10 version), **saving throw**, **dangers** (1d8 / 2d8 / 4d8) and monster **morale**.
+- Built-in rolls: **attack** (d20 ≤ target AC + level; first target one token with **T**, which replaces the previous target, or with the target tool), **stealth and stunts** (with an **easy** 1d10 version), **saving throw**, **dangers** (1d8 / 2d8 / 4d8) and monster **morale**.
 - **Rest** restores all HP. A character below 0 HP needs a **long rest** instead, and is marked as wounded on the sheet and on the token (*Bleeding*).
-- A monster at 0 HP or less is marked as **dead**: skull on its token, defeated in the Combat Tracker, and "Dead" on its sheet.
+- **Combat**: the damage button only appears on a hit, and the GM applies it to the target from the chat. A character at 0 HP or less is **unconscious**; a monster at 0 HP or less is **dead** (skull, defeated in the Combat Tracker). Killing a monster reminds the character of their extra attack. The GM gets a private morale reminder with the first death of each combat, and a failed morale marks the monster as defeated (and it can no longer be attacked).
+- **End of combat**: a private summary for the GM with the defeated monsters and buttons to give the XP and for a party rest (with no buttons and a **TPK** line if no character is left standing).
+- **XP to level up** shown next to the XP field on the sheet.
+- **Combat Tracker line** under each combatant: AC · HD · #AT · D.
 - **Initiative** `1d10 + AC`. Characters and monsters with several attacks join combat once per attack, so they roll initiative several times.
 - Weapons as items (small d4, ranged d6, melee d8, two-handed d10). The sheet counts them against the starting gear: three weapons, or two and a shield.
-- **Scrolls**: single use, only if the spell level is not above the character's level. Their damage is rolled as a danger.
+- **Scrolls**: single use, only if the spell level is not above the character's level. Their effect is resolved by hand.
 - **Race** selector (human, dwarf, hobbit, elf), with no effect on the rules.
 - Two-tab sheet: **Sheet** and **Background**.
 

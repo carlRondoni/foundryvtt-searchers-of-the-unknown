@@ -29,7 +29,7 @@
         {{#if isCharacter}}<span class="big">{{system.attacks}}</span>
         {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1">{{/if}}
       </div>
-      <div class="stat hp {{#if wounded}}wounded{{/if}}{{#if dead}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if wounded}} · {{localize 'SOTU.Sheet.Wounded'}}{{/if}}{{#if dead}} · {{localize 'SOTU.Sheet.Dead'}}{{/if}}</label>
+      <div class="stat hp {{#if hpAlert}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if hpAlert}} · {{hpAlert}}{{/if}}</label>
         <span class="hp-inputs">
           <input type="number" name="system.hp.value" value="{{system.hp.value}}">
           /
@@ -45,7 +45,7 @@
         <select name="system.armor">{{selectOptions armors selected=system.armor}}</select>
       </label>
       <label class="inline"><input type="checkbox" name="system.shield" {{checked system.shield}}> {{localize 'SOTU.Sheet.Shield'}}</label>
-      <label>{{localize 'SOTU.Sheet.XP'}} <input type="number" name="system.xp" value="{{system.xp}}" min="0"> / {{system.xpNeeded}}</label>
+      <label class="xp-row">{{localize 'SOTU.Sheet.XP'}} <input type="number" name="system.xp" value="{{system.xp}}" min="0"> {{#if xpHint}}<span class="xp-hint">{{xpHint}}</span>{{/if}}</label>
       <div class="buttons">
         {{#unless system.hpRolled}}
           <button type="button" data-action="rollHP">{{localize 'SOTU.Sheet.RollHP' level=system.level}}</button>
@@ -119,7 +119,7 @@
         <li data-item-id="{{this.id}}">
           <img src="{{this.img}}" width="24" height="24">
           <span class="wname">{{this.name}}</span>
-          <span>{{localize 'SOTU.Sheet.ScrollLevel' level=this.system.level}}{{#if this.system.danger}} · {{this.system.danger}}{{/if}}</span>
+          <span>{{localize 'SOTU.Sheet.ScrollLevel' level=this.system.level}}</span>
           <button type="button" data-action="useScroll">{{localize 'SOTU.Sheet.UseScroll'}}</button>
           <button type="button" data-action="editItem" title="{{localize 'SOTU.Sheet.EditWeapon'}}">✎</button>
           <button type="button" data-action="deleteItem" title="{{localize 'SOTU.Sheet.DeleteWeapon'}}">🗑</button>

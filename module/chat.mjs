@@ -1,0 +1,15 @@
+import { loc } from "./config.mjs";
+
+/** El HTML de los mensajes se escribe a mano: escapa siempre los nombres y textos libres. */
+export const esc = value => foundry.utils.escapeHTML(value ?? "");
+
+/** Mensaje privado para los DJ. */
+export function whisperGM(content) {
+  return ChatMessage.create({ content, whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id) });
+}
+
+/** Botón "Aplicar N a <objetivo>" de un mensaje de daño. Solo lo usa el DJ (ver searchers.mjs). */
+export function applyButton(total, targetUuid, targetName, attackerUuid) {
+  return `<button type="button" data-sotu-apply="${total}" data-target-uuid="${targetUuid}" data-actor-uuid="${attackerUuid}">`
+    + `${loc("SOTU.Chat.ApplyDamage", { n: total, name: esc(targetName) })}</button>`;
+}

@@ -40,3 +40,12 @@
 .sotu .sotu-race { display: flex; align-items: center; gap: 6px; }
 .sotu .sotu-race select { flex: 1; height: var(--input-height, 2rem); }
 .sotu .sotu-bio { min-height: 260px; resize: vertical; }
+
+/* Combat Tracker: línea de resumen bajo el nombre */
+.sotu-combat-line {
+  font-size: var(--font-size-11, 0.75rem); line-height: 1.2; opacity: 0.8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sotu label.xp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sotu label.xp-row input[type=number] { flex: 0 0 6em; width: 6em; }
+.sotu .xp-hint { opacity: .65; font-size: .9em; }

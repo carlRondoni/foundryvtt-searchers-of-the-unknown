@@ -7,11 +7,21 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [0.8.0] - Combat improvements
 
 ### Added
-- The damage roll of an attack shows an **Apply N to <target>** button that subtracts the damage from the target's HP. Only the GM or the target's owner can use it, and once applied it shows as **Applied** for everyone.
-- A monster at 0 HP or less is marked as **dead**: skull over its token, defeated in the Combat Tracker, and "Dead" in red on its sheet. The mark is removed if it gets back above 0 HP.
+- **Apply damage**: the damage roll of an attack shows an **Apply N to <target>** button that subtracts it from the target's HP. Only the GM can use it, once.
+- **Unconscious characters**: a character at 0 HP or less (once its HP have been rolled) gets the *Unconscious* status and "Unconscious" on the sheet (plus *Bleeding* and "Wounded" below 0).
+- **Dead monsters**: a monster at 0 HP or less gets a skull over its token, is defeated in the Combat Tracker and shows "Dead" on its sheet. The mark is removed if it gets back above 0 HP. Any healing also clears the defeated mark set by a failed morale.
+- **Extra attack**: when a character kills a monster with applied damage, the chat reminds them they can make another attack at the end of the round.
+- **First death prompt** for the GM (private): the first character or monster to fall in each combat reminds the GM that the monsters check morale (once per combat).
+- **Failed morale** marks all of the monster's entries as defeated in the Combat Tracker of the combat it is in, without a skull, and a monster retreating this way can no longer be attacked.
+- **End of combat summary** for the GM (private): defeated monsters and their XP (100 per HD), with buttons to **give the XP** to the characters of the combat and for a **party rest** (characters below 0 HP still need a long rest). The XP of a dead monster is kept even if its token is deleted before the end, and each token counts separately. If no character is left standing (or there were none in the combat) the summary says **TPK**, lists the defeated monsters and their XP, and has no buttons.
+- **XP to level up**: next to the XP field the character sheet shows how many XP are missing ("1500 to go") or "ready to level up!".
+- **Combat Tracker line** under each combatant, in the style of the rules: AC · HD · #AT · D.
 
 ### Changed
-- **Attacking requires a target**: without a targeted token (hover over it and press T), the attack is not rolled and a warning explains how to target. The attack message shows the target's name.
+- **Attacking requires one target**: without a targeted token (hover over it and press T), with several targets, or against a target already out of the fight, the attack is not rolled and a warning explains why. A character at 0 HP or less, or a dead monster, cannot attack.
+- The attack message shows the target's name, and the **damage button only appears on a hit**. It can be rolled once, by the attacker's owner or the GM (nobody if the attacker no longer exists).
+- Chat buttons that can be used once now claim their use before acting, so two quick clicks do not repeat the action.
+- **Scrolls no longer roll damage**: they keep name, spell level and description, and their effect is resolved by hand. An unconscious character cannot use them.
 
 ## [0.7.0] - Easy actions, initiative per attack, scrolls and starting weapons
 

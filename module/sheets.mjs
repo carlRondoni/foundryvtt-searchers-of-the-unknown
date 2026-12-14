@@ -1,5 +1,4 @@
 import { SYSTEM_ID, ARMORS, WEAPONS, RACES, loc, localized } from "./config.mjs";
-import { SCROLL_DANGERS } from "./data.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -49,8 +48,16 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system: actor.system,
       isCharacter,
       wounded: actor.wounded,
-      dead: actor.dead,
+      // Estados de PG en la ficha: PJ inconsciente (≤ 0) y herido (< 0); monstruo muerto (≤ 0)
+      hpAlert: [
+        actor.knockedOut && loc("SOTU.Sheet.Unconscious"),
+        actor.wounded && loc("SOTU.Sheet.Wounded"),
+        actor.dead && loc("SOTU.Sheet.Dead")
+      ].filter(Boolean).join(" · "),
       canLevelUp: isCharacter && actor.system.xp >= actor.system.xpNeeded,
+      xpHint: isCharacter ? (actor.system.xp >= actor.system.xpNeeded
+        ? loc("SOTU.Sheet.XPReady")
+        : loc("SOTU.Sheet.XPToGo", { xp: actor.system.xpNeeded - actor.system.xp })) : "",
       tabs: [
         { id: "sheet", label: loc("SOTU.Sheet.TabSheet"), active: this.#tab === "sheet" },
         {
@@ -123,8 +130,7 @@ export class SotuItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       system: item.system,
       isWeapon: item.type === "weapon",
       isScroll: item.type === "scroll",
-      categories: localized(WEAPONS, w => `${loc(w.label)} · ${w.die}`),
-      dangers: Object.fromEntries(SCROLL_DANGERS.map(d => [d, d || loc("SOTU.Sheet.NoDanger")]))
+      categories: localized(WEAPONS, w => `${loc(w.label)} · ${w.die}`)
     });
   }
 }
