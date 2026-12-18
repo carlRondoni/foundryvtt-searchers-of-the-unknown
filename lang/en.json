@@ -94,6 +94,8 @@
   "SOTU.Chat.ExtraAttack": "<b>{name}</b> kills <b>{target}</b>: they can make another attack at the end of the round.",
   "SOTU.Chat.MoraleFirstDeath": "<b>First death</b> in this fight: the monsters check morale.",
   "SOTU.Chat.MoraleDefeated": "Marked as defeated in the combat.",
+  "SOTU.Chat.MoraleButton": "Morale: {name} (HD {hd})",
+  "SOTU.Chat.MoraleRolled": "Rolled",
   "SOTU.Chat.CombatEnd": "<b>End of combat</b>",
   "SOTU.Chat.CombatDefeated": "Defeated: {list} · <b>{xp} XP</b>",
   "SOTU.Chat.CombatTPK": "<b>TPK</b>: no character is left standing.",
@@ -114,6 +116,7 @@
   "SOTU.Notify.CannotAct": "{name} is out of the fight and cannot act.",
   "SOTU.Notify.OneTarget": "Target a single token: each attack is against one target.",
   "SOTU.Notify.TargetDown": "{name} is already out of the fight: target someone else with T.",
+  "SOTU.Notify.MoraleDown": "{name} is already dead or has retreated: no morale check.",
   "SOTU.Notify.NotYourAttack": "Only the attacker's owner or the GM can roll this damage.",
   "SOTU.Combat.AttackN": "{name} · attack {n}",
   "SOTU.Combat.Summary": "AC {ac} · HD {hd} · #AT {attacks} · D {damage}"

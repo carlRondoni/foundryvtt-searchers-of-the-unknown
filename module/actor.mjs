@@ -1,5 +1,5 @@
 import { SYSTEM_ID, loc } from "./config.mjs";
-import { esc, whisperGM } from "./chat.mjs";
+import { esc, whisperGM, moraleButton } from "./chat.mjs";
 
 export class SotuActor extends Actor {
 
@@ -68,6 +68,7 @@ export class SotuActor extends Actor {
     if (this.type === "character") {
       this.toggleStatusEffect("unconscious", { active: this.knockedOut });
       this.toggleStatusEffect("bleeding", { active: this.wounded });
+      this.#syncDowned();
       if (typeof oldHP === "number" && oldHP > 0 && this.knockedOut) this.#firstDeath();
       return;
     }
@@ -95,6 +96,19 @@ export class SotuActor extends Actor {
     }
   }
 
+  /**
+   * PJ inconsciente: marca como derrotadas (sin calavera) todas sus entradas en los combates donde
+   * está, y las desmarca al curarlo. Solo el DJ; no toca a los monstruos.
+   */
+  async #syncDowned() {
+    if (!game.user.isGM) return;
+    const down = this.knockedOut;
+    for (const combat of this.#combats()) {
+      const toggle = combat.getCombatantsByActor(this).filter(c => c.defeated !== down);
+      if (toggle.length) await combat.updateEmbeddedDocuments("Combatant", toggle.map(c => ({ _id: c.id, defeated: down })));
+    }
+  }
+
   /** Combates que contienen a este actor (el activo primero). */
   #combats() {
     return game.combats.filter(c => c.getCombatantsByActor(this).length)
@@ -106,7 +120,17 @@ export class SotuActor extends Actor {
     const combat = this.#combats()[0];
     if (!game.user.isGM || !combat || combat.getFlag(SYSTEM_ID, "firstDeath")) return;
     await combat.setFlag(SYSTEM_ID, "firstDeath", true);
-    await whisperGM(loc("SOTU.Chat.MoraleFirstDeath"));
+    // Un botón de moral por token de monstruo vivo (las entradas extra de iniciativa comparten tokenId)
+    const seen = new Set();
+    let content = loc("SOTU.Chat.MoraleFirstDeath");
+    for (const c of combat.combatants) {
+      const actor = c.actor;
+      if (actor?.type !== "monster" || !c.tokenId || seen.has(c.tokenId)) continue;
+      seen.add(c.tokenId);
+      if (actor.dead || actor.retreated || c.defeated) continue;
+      content += `<br>${moraleButton(c.token.uuid, c.tokenId, c.token.name ?? actor.name, actor.system.hd)}`;
+    }
+    await whisperGM(content);
   }
 
   /**

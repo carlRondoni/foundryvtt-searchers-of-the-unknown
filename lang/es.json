@@ -94,6 +94,8 @@
   "SOTU.Chat.ExtraAttack": "<b>{name}</b> mata a <b>{target}</b>: puede hacer otro ataque al final del asalto.",
   "SOTU.Chat.MoraleFirstDeath": "<b>Primera baja</b> del combate: los monstruos comprueban moral.",
   "SOTU.Chat.MoraleDefeated": "Marcado como derrotado en el combate.",
+  "SOTU.Chat.MoraleButton": "Moral: {name} (DG {hd})",
+  "SOTU.Chat.MoraleRolled": "Tirada",
   "SOTU.Chat.CombatEnd": "<b>Fin del combate</b>",
   "SOTU.Chat.CombatDefeated": "Derrotados: {list} · <b>{xp} PX</b>",
   "SOTU.Chat.CombatTPK": "<b>TPK</b>: ningún personaje queda en pie.",
@@ -114,6 +116,7 @@
   "SOTU.Notify.CannotAct": "{name} está fuera de combate y no puede actuar.",
   "SOTU.Notify.OneTarget": "Marca un solo objetivo: cada ataque va contra uno.",
   "SOTU.Notify.TargetDown": "{name} ya está fuera de combate: marca otro objetivo con T.",
+  "SOTU.Notify.MoraleDown": "{name} ya está muerto o en retirada: no se tira moral.",
   "SOTU.Notify.NotYourAttack": "Solo el dueño del atacante o el DJ puede tirar este daño.",
   "SOTU.Combat.AttackN": "{name} · ataque {n}",
   "SOTU.Combat.Summary": "CA {ac} · DG {hd} · #AT {attacks} · D {damage}"

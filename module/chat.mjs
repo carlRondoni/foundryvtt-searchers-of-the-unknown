@@ -13,3 +13,9 @@ export function applyButton(total, targetUuid, targetName, attackerUuid) {
   return `<button type="button" data-sotu-apply="${total}" data-target-uuid="${targetUuid}" data-actor-uuid="${attackerUuid}">`
     + `${loc("SOTU.Chat.ApplyDamage", { n: total, name: esc(targetName) })}</button>`;
 }
+
+/** Botón de moral de un token (aviso de primera baja). Solo lo usa el DJ (ver searchers.mjs). */
+export function moraleButton(tokenUuid, tokenId, name, hd) {
+  return `<button type="button" data-sotu-morale data-token-uuid="${esc(tokenUuid)}" data-token-id="${esc(tokenId)}">`
+    + `${loc("SOTU.Chat.MoraleButton", { name: esc(name), hd })}</button>`;
+}

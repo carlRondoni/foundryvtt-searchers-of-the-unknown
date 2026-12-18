@@ -211,6 +211,21 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     }, { gmOnly: true });
   });
 
+  // Primera baja: moral de un monstruo (un botón por token), solo el DJ y una vez
+  html.querySelectorAll("[data-sotu-morale]").forEach(btn => {
+    let actor, token;
+    onceButton(message, btn, `moraleRolled-${btn.dataset.tokenId}`, "SOTU.Chat.MoraleRolled", () => actor.morale(), {
+      gmOnly: true,
+      canUse: async () => {
+        token = await fromUuid(btn.dataset.tokenUuid);
+        actor = token?.actor;
+        if (actor && !actor.dead && !actor.retreated) return true;
+        ui.notifications.warn(loc("SOTU.Notify.MoraleDown", { name: token?.name ?? btn.dataset.tokenId }));
+        return false;
+      }
+    });
+  });
+
   // Fin del combate: repartir PX
   html.querySelectorAll("[data-sotu-xp]").forEach(btn => {
     onceButton(message, btn, "xpGiven", "SOTU.Chat.XPGiven", async () => {
