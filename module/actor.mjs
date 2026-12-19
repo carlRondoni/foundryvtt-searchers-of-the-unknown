@@ -98,9 +98,11 @@ export class SotuActor extends Actor {
         });
       }
       await this.#firstDeath();
+      await this.#halfForces();
     } else if ((oldHP <= 0 && value > 0) || (value > oldHP && this.retreated)) {
       await this.#syncBeaten(false);
     }
+    if (value > 0 && value < oldHP) await this.#halfHP(oldHP);
   }
 
   /** Prisionero: estado en el token, entradas derrotadas en el tracker y, al capturarlo, aviso privado. */
@@ -143,17 +145,56 @@ export class SotuActor extends Actor {
     const combat = this.#combats()[0];
     if (!game.user.isGM || !combat || combat.getFlag(SYSTEM_ID, "firstDeath")) return;
     await combat.setFlag(SYSTEM_ID, "firstDeath", true);
-    // Un botón de moral por token de monstruo vivo (las entradas extra de iniciativa comparten tokenId)
+    await whisperGM(loc("SOTU.Chat.MoraleFirstDeath") + this.#moraleButtons(combat));
+  }
+
+  /** Un botón de moral por token de monstruo vivo y no en retirada (las entradas extra de iniciativa comparten tokenId). */
+  #moraleButtons(combat, onlyTokenIds = null) {
     const seen = new Set();
-    let content = loc("SOTU.Chat.MoraleFirstDeath");
+    let html = "";
     for (const c of combat.combatants) {
       const actor = c.actor;
       if (actor?.type !== "monster" || !c.tokenId || seen.has(c.tokenId)) continue;
       seen.add(c.tokenId);
+      if (onlyTokenIds && !onlyTokenIds.includes(c.tokenId)) continue;
       if (actor.dead || actor.retreated || c.defeated) continue;
-      content += `<br>${moraleButton(c.token.uuid, c.tokenId, c.token.name ?? actor.name, actor.system.hd)}`;
+      html += `<br>${moraleButton(c.token.uuid, c.tokenId, c.token.name ?? actor.name, actor.system.hd)}`;
     }
-    await whisperGM(content);
+    return html;
+  }
+
+  /**
+   * Mitad de efectivos: al caer (muerto o en retirada) al menos la mitad de los monstruos del combate,
+   * aviso privado de moral, una vez por combate. Solo si queda algún monstruo con botón.
+   */
+  async #halfForces() {
+    const combat = this.#combats()[0];
+    if (!game.user.isGM || !combat || combat.getFlag(SYSTEM_ID, "halfForces")) return;
+    const tokens = new Map();
+    for (const c of combat.combatants) {
+      if (c.actor?.type !== "monster" || !c.tokenId) continue;
+      tokens.set(c.tokenId, (tokens.get(c.tokenId) ?? false) || c.actor.dead || c.defeated);
+    }
+    const fallen = [...tokens.values()].filter(Boolean).length;
+    if (!tokens.size || fallen * 2 < tokens.size) return;
+    const buttons = this.#moraleButtons(combat);
+    if (!buttons) return;
+    await combat.setFlag(SYSTEM_ID, "halfForces", true);
+    await whisperGM(loc("SOTU.Chat.MoraleHalfForces") + buttons);
+  }
+
+  /** Mitad de PG: un monstruo baja a la mitad de su máximo o menos (sin morir); aviso una vez por token. */
+  async #halfHP(oldHP) {
+    const { value, max } = this.system.hp;
+    if (!game.user.isGM || max <= 0 || value <= 0 || value > max / 2 || oldHP <= max / 2) return;
+    const combat = this.#combats()[0];
+    if (!combat) return;
+    const ids = [...new Set(combat.getCombatantsByActor(this).map(c => c.tokenId).filter(Boolean))]
+      .filter(id => !combat.getFlag(SYSTEM_ID, "halfHP")?.[id]);
+    const buttons = this.#moraleButtons(combat, ids);
+    if (!buttons) return;
+    await combat.update({ [`flags.${SYSTEM_ID}.halfHP`]: Object.fromEntries(ids.map(id => [id, true])) });
+    await whisperGM(loc("SOTU.Chat.MoraleHalfHP", { name: esc(this.token?.name ?? this.name) }) + buttons);
   }
 
   /**
@@ -284,11 +325,13 @@ export class SotuActor extends Actor {
 
     // Todas sus entradas, en el combate que lo contiene (también las extra de la iniciativa por
     // ataque), sin calavera: no ha muerto
-    if (fails && game.user.isGM && this.#combats().length) {
+    const retreats = fails && game.user.isGM && this.#combats().length;
+    if (retreats) {
       await this.#syncBeaten(true, true);
       flavor += `<br>${loc("SOTU.Chat.MoraleDefeated")}`;
     }
     await roll.toMessage({ speaker: this.speaker, flavor });
+    if (retreats) await this.#halfForces();
   }
 
   /* -------------------------------------------- */

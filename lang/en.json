@@ -98,6 +98,8 @@
   "SOTU.Chat.ApplyGMOnly": "GM only",
   "SOTU.Chat.ExtraAttack": "<b>{name}</b> kills <b>{target}</b>: they can make another attack at the end of the round.",
   "SOTU.Chat.MoraleFirstDeath": "<b>First death</b> in this fight: the monsters check morale.",
+  "SOTU.Chat.MoraleHalfForces": "<b>Half of the monsters</b> have fallen: they check morale.",
+  "SOTU.Chat.MoraleHalfHP": "<b>{name}</b> is down to half its HP or less: it checks morale.",
   "SOTU.Chat.MoraleDefeated": "Marked as defeated in the combat.",
   "SOTU.Chat.MoraleButton": "Morale: {name} (HD {hd})",
   "SOTU.Chat.MoraleRolled": "Rolled",

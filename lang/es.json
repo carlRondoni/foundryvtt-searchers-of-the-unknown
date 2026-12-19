@@ -98,6 +98,8 @@
   "SOTU.Chat.ApplyGMOnly": "Solo el DJ",
   "SOTU.Chat.ExtraAttack": "<b>{name}</b> mata a <b>{target}</b>: puede hacer otro ataque al final del asalto.",
   "SOTU.Chat.MoraleFirstDeath": "<b>Primera baja</b> del combate: los monstruos comprueban moral.",
+  "SOTU.Chat.MoraleHalfForces": "Ha caído <b>la mitad de los monstruos</b>: comprueban moral.",
+  "SOTU.Chat.MoraleHalfHP": "<b>{name}</b> está a la mitad de sus PG o menos: comprueba moral.",
   "SOTU.Chat.MoraleDefeated": "Marcado como derrotado en el combate.",
   "SOTU.Chat.MoraleButton": "Moral: {name} (DG {hd})",
   "SOTU.Chat.MoraleRolled": "Tirada",
