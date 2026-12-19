@@ -57,6 +57,8 @@ export class MonsterData extends TypeDataModel {
       }),
       attacks: int(1, 1),
       damage: new StringField({ required: true, initial: "1d6" }),
+      hpFormula: new StringField({ required: true, initial: "" }), // fórmula de PG (ej. 4d8+4), se tira a mano
+      hpRolled: new BooleanField({ initial: false }),
       biography: new StringField({ initial: "" })
     };
   }
@@ -71,12 +73,16 @@ export class WeaponData extends TypeDataModel {
   static defineSchema() {
     return {
       category: new StringField({ required: true, initial: "melee", choices: Object.keys(WEAPONS) }),
+      damageFormula: new StringField({ required: true, initial: "" }), // solo armas de monstruo; vacío = el de la categoría
       description: new StringField({ initial: "" })
     };
   }
 
   prepareDerivedData() {
-    this.damage = (WEAPONS[this.category] ?? WEAPONS.melee).die;
+    const free = this.damageFormula?.trim();
+    this.damage = free && this.parent?.parent?.type === "monster"
+      ? free
+      : (WEAPONS[this.category] ?? WEAPONS.melee).die;
   }
 }
 

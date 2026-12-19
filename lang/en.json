@@ -119,6 +119,7 @@
   "SOTU.Chat.CaptureButton": "Capture {name}",
   "SOTU.Chat.CaptureDone": "Captured",
   "SOTU.Notify.HPAlreadyRolled": "You already rolled HP for this level.",
+  "SOTU.Notify.MonsterHPAlreadyRolled": "This monster's HP have already been rolled.",
   "SOTU.Notify.InCombat": "{name} is in a combat: its level and #AT cannot change until it leaves the combat.",
   "SOTU.Notify.NeedXP": "You need {xp} XP to level up.",
   "SOTU.Notify.Wounded": "Below 0 HP: a normal rest is not enough. Use a long rest or healing magic.",
@@ -131,5 +132,11 @@
   "SOTU.Notify.MoraleDown": "{name} is already dead or has retreated: no morale check.",
   "SOTU.Notify.NotYourAttack": "Only the attacker's owner or the GM can roll this damage.",
   "SOTU.Combat.AttackN": "{name} · attack {n}",
-  "SOTU.Combat.Summary": "AC {ac} · HD {hd} · #AT {attacks} · D {damage}"
+  "SOTU.Combat.Summary": "AC {ac} · HD {hd} · #AT {attacks} · D {damage}",
+  "SOTU.Sheet.HPFormula": "HP formula",
+  "SOTU.Sheet.RollMonsterHP": "Roll HP ({formula})",
+  "SOTU.Sheet.ItemFreeDamage": "Damage (free)",
+  "SOTU.Sheet.ItemFreeDamageHint": "e.g. 1d6+1d6 (empty: category damage)",
+  "SOTU.Chat.MonsterHPRoll": "<b>{name}: hit points</b> ({formula}) → {max}",
+  "SOTU.Notify.BadFormula": "Invalid formula: {formula}"
 }

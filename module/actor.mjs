@@ -79,6 +79,12 @@ export class SotuActor extends Actor {
         ui.notifications.warn(loc("SOTU.Notify.InCombat", { name: this.name }));
       }
     }
+    // Si cambia la fórmula de PG de un monstruo, vuelve a poder tirarse
+    if (this.type === "monster" && foundry.utils.hasProperty(changes, "system.hpFormula")
+      && !foundry.utils.hasProperty(changes, "system.hpRolled")
+      && changes.system.hpFormula !== this._source.system.hpFormula) {
+      foundry.utils.setProperty(changes, "system.hpRolled", false);
+    }
     if (foundry.utils.hasProperty(changes, "system.hp.value")) options.sotuOldHp = this.system.hp.value;
   }
 
@@ -374,6 +380,7 @@ export class SotuActor extends Actor {
 
   /** PG: nivel d8, quedándose con el mejor entre el nuevo total y el anterior. */
   async rollHP() {
+    if (this.type === "monster") return this.#rollMonsterHP();
     if (!this.#notCaptured()) return;
     const s = this.system;
     if (s.hpRolled) return ui.notifications.warn(loc("SOTU.Notify.HPAlreadyRolled"));
@@ -390,6 +397,21 @@ export class SotuActor extends Actor {
       "system.hp.value": s.hp.value + (newMax - s.hp.max),
       "system.hpRolled": true
     });
+  }
+
+  /** Monstruo: tira su fórmula de PG una vez; PG actuales y máximos pasan a ser el total. */
+  async #rollMonsterHP() {
+    const s = this.system;
+    const formula = s.hpFormula.trim();
+    if (!formula || s.hpRolled) return ui.notifications.warn(loc("SOTU.Notify.MonsterHPAlreadyRolled"));
+    if (!Roll.validate(formula)) return ui.notifications.warn(loc("SOTU.Notify.BadFormula", { formula }));
+    const roll = await new Roll(formula).evaluate();
+    const total = Math.max(1, roll.total);
+    await roll.toMessage({
+      speaker: this.speaker,
+      flavor: loc("SOTU.Chat.MonsterHPRoll", { name: esc(this.name), formula: esc(formula), max: total })
+    });
+    await this.update({ "system.hp.max": total, "system.hp.value": total, "system.hpRolled": true });
   }
 
   /** Subir de nivel: +1 nivel y reactiva la tirada de PG. */

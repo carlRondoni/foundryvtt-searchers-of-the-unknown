@@ -66,6 +66,8 @@
     <fieldset class="sotu-gear">
       <legend>{{localize 'SOTU.Sheet.MonsterLegend'}}</legend>
       <label>{{localize 'SOTU.Sheet.Damage'}} <input type="text" name="system.damage" value="{{system.damage}}"></label>
+      <label>{{localize 'SOTU.Sheet.HPFormula'}} <input type="text" name="system.hpFormula" value="{{system.hpFormula}}" placeholder="4d8+4"></label>
+      {{#if canRollMonsterHP}}<div class="buttons"><button type="button" data-action="rollHP">{{localize 'SOTU.Sheet.RollMonsterHP' formula=system.hpFormula}}</button></div>{{/if}}
       <div>{{localize 'SOTU.Sheet.XPValue'}} <b>{{system.xpValue}}</b></div>
     </fieldset>
     {{/if}}

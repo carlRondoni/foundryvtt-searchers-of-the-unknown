@@ -49,6 +49,7 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor,
       system: actor.system,
       isCharacter,
+      canRollMonsterHP: !isCharacter && !!actor.system.hpFormula.trim() && !actor.system.hpRolled,
       wounded: actor.wounded,
       isGM: game.user.isGM,
       captured: actor.captured,
@@ -139,6 +140,7 @@ export class SotuItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       system: item.system,
       isWeapon: item.type === "weapon",
       isScroll: item.type === "scroll",
+      freeDamage: item.type === "weapon" && item.parent?.type === "monster",
       categories: localized(WEAPONS, w => `${loc(w.label)} · ${w.die}`)
     });
   }
