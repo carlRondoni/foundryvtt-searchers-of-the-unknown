@@ -30,6 +30,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 - **La salvación es estricta**: solo se supera con un d20 **menor que** nivel + 4 (igual falla), como dicen las reglas. Sigilo, proezas y ataque no cambian.
 - **Los pergaminos ya no tiran daño**: conservan nombre, nivel del conjuro y descripción, y su efecto se resuelve a mano. Un personaje inconsciente no puede usarlos.
 - **Mantenimiento** (sin efecto en el juego): comentarios del código cortos y en inglés; `release.sh` acepta la versión como argumento e incluye la carpeta `packs`; un `.gitignore` para restos de compilación y pruebas; resumen de reglas (`docs/reglas.md`), notas de combate (`docs/combate.md`) y guía de pruebas a mano en `docs/`; `scripts/build-packs.mjs` construye el compendio desde `packs/_source` y `scripts/check.mjs` lo valida.
+- El botón de PX del resumen de fin de combate actualiza su texto al capturar a un personaje desde el resumen, y los campos de PG siguen legibles en fichas estrechas (las estadísticas se envuelven).
 
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales
 

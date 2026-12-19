@@ -30,6 +30,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Saving throw is strict**: it succeeds only on a d20 **lower than** level + 4 (equal fails), as in the rules. Stealth, stunts and attacks are unchanged.
 - **Scrolls no longer roll damage**: they keep name, spell level and description, and their effect is resolved by hand. An unconscious character cannot use them.
 - **Maintenance** (no effect on play): code comments are now short and in English; `release.sh` accepts the version as an argument and ships the `packs` folder; a `.gitignore` for build and test leftovers; rules summary (`docs/reglas.md`), combat notes (`docs/combate.md`) and a hand-testing guide in `docs/`; `scripts/build-packs.mjs` builds the compendium from `packs/_source`, and `scripts/check.mjs` validates it.
+- The end-of-combat XP button updates its text when a character is captured from the summary, and the HP fields stay readable on narrow sheets (the stats wrap).
 
 ## [0.7.0] - Easy actions, initiative per attack, scrolls and starting weapons
 

@@ -108,6 +108,7 @@
   "SOTU.Chat.CombatTPK": "<b>TPK</b>: ningún personaje queda en pie.",
   "SOTU.Chat.CombatNoDefeated": "No se ha derrotado a ningún monstruo.",
   "SOTU.Chat.XPShare": "Dar {xp} PX a cada personaje ({n})",
+  "SOTU.Chat.XPShareNone": "No quedan personajes libres a quienes dar PX",
   "SOTU.Chat.XPRemainder": "Sobran {n} PX tras el reparto.",
   "SOTU.Chat.XPGiven": "PX repartidos",
   "SOTU.Chat.PartyRest": "Descanso del grupo",

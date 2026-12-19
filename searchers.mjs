@@ -254,11 +254,21 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       const actor = await fromUuid(btn.dataset.actorUuid);
       if (!actor || actor.captured) return false;
       await actor.setCaptured(true);
+      // The once-flag re-rendered the message: refresh the live XP buttons, not the stale ones
+      document.querySelectorAll(`[data-message-id="${message.id}"] [data-sotu-xp]`).forEach(b => b.refreshXpLabel?.());
     }, { gmOnly: true });
   });
 
   html.querySelectorAll("[data-sotu-xp]").forEach(btn => {
     let pcs = [];
+    // Label follows the current free characters (a capture can happen after the summary)
+    btn.refreshXpLabel = async () => {
+      if (btn.disabled && message.getFlag(SYSTEM_ID, "xpGiven")) return;
+      const free = await freePcsOf(btn);
+      btn.textContent = free.length
+        ? loc("SOTU.Chat.XPShare", { xp: Math.floor(Number(btn.dataset.total) / free.length), n: free.length })
+        : loc("SOTU.Chat.XPShareNone");
+    };
     onceButton(message, btn, "xpGiven", "SOTU.Chat.XPGiven", async () => {
       // Split equally among the non-captives at this moment
       const xp = Math.floor(Number(btn.dataset.total) / pcs.length);
@@ -272,6 +282,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
         return false;
       }
     });
+    if (!message.getFlag(SYSTEM_ID, "xpGiven")) btn.refreshXpLabel();
   });
 
   // Party rest (wounded need a long rest)

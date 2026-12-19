@@ -108,6 +108,7 @@
   "SOTU.Chat.CombatTPK": "<b>TPK</b>: no character is left standing.",
   "SOTU.Chat.CombatNoDefeated": "No monsters were defeated.",
   "SOTU.Chat.XPShare": "Give {xp} XP to each character ({n})",
+  "SOTU.Chat.XPShareNone": "No free characters to give XP to",
   "SOTU.Chat.XPRemainder": "{n} XP left over after the split.",
   "SOTU.Chat.XPGiven": "XP given",
   "SOTU.Chat.PartyRest": "Party rest",
