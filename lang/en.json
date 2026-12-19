@@ -141,5 +141,16 @@
   "SOTU.Sheet.ItemFreeDamageHint": "e.g. 1d6+1d6 (empty: category damage)",
   "SOTU.Chat.MonsterHPRoll": "<b>{name}: hit points</b> ({formula}) → {max}",
   "SOTU.Notify.BadFormula": "Invalid formula: {formula}",
-  "SOTU.Pack.Monsters": "Monsters (examples)"
+  "SOTU.Pack.Monsters": "Monsters (examples)",
+  "SOTU.Pack.Welcome": "Welcome",
+  "SOTU.Welcome.Title": "Welcome to Searchers of the Unknown",
+  "SOTU.Welcome.Intro": "Thanks for using the system, version {version}. It follows the rules of Nicolas Dessaux's game; a fan project that does not include the game text.",
+  "SOTU.Welcome.Highlights": "What is new in 0.8.0:",
+  "SOTU.Welcome.Item1": "Example monsters in the Compendium tab",
+  "SOTU.Welcome.Item2": "End of combat summary and morale prompts in the GM chat",
+  "SOTU.Welcome.Item3": "Prisoners: Capture / Release on the character sheet",
+  "SOTU.Welcome.Item4": "Free damage on monster weapons and Roll HP",
+  "SOTU.Welcome.Open": "Open welcome",
+  "SOTU.Welcome.Close": "Close",
+  "SOTU.Welcome.Missing": "The welcome journal was not found in the system compendium."
 }

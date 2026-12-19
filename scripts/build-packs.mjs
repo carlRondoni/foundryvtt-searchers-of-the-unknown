@@ -17,22 +17,25 @@ const manifest = JSON.parse(readFileSync(join(ROOT, "system.json"), "utf8"));
 const stats = { coreVersion: CORE_VERSION, systemId: SYSTEM_ID, systemVersion: manifest.version, createdTime: null, modifiedTime: null, lastModifiedBy: null };
 const withStats = doc => ({ ...doc, _stats: { ...stats } });
 
-for (const pack of manifest.packs ?? []) {
+// Optional pack names as arguments build only those (a pack Foundry has open must not be rebuilt)
+const only = process.argv.slice(2);
+for (const pack of (manifest.packs ?? []).filter(p => !only.length || only.includes(p.name))) {
   const src = join(ROOT, "packs/_source", pack.name);
   const dest = join(ROOT, pack.path);
   if (existsSync(dest)) rmSync(dest, { recursive: true });
   const db = new ClassicLevel(dest, { keyEncoding: "utf8", valueEncoding: "json" });
   await db.open();
   const batch = db.batch();
-  const collection = pack.type === "Actor" ? "actors" : pack.type.toLowerCase() + "s";
+  const collection = pack.type === "Actor" ? "actors" : "journal";
+  const embedded = pack.type === "Actor" ? "items" : "pages";
   let n = 0;
   for (const file of readdirSync(src).filter(f => f.endsWith(".json")).sort()) {
     const doc = JSON.parse(readFileSync(join(src, file), "utf8"));
     if (file.startsWith("_")) { batch.put(`!folders!${doc._id}`, withStats(doc)); continue; }
     // Embedded docs go in a sublevel (!actors.items!ACTOR.ITEM); the actor keeps only their ids
-    const items = doc.items ?? [];
-    for (const item of items) batch.put(`!${collection}.items!${doc._id}.${item._id}`, withStats(item));
-    batch.put(`!${collection}!${doc._id}`, withStats({ ...doc, items: items.map(i => i._id) }));
+    const children = doc[embedded] ?? [];
+    for (const child of children) batch.put(`!${collection}.${embedded}!${doc._id}.${child._id}`, withStats(child));
+    batch.put(`!${collection}!${doc._id}`, withStats({ ...doc, [embedded]: children.map(c => c._id) }));
     n++;
   }
   await batch.write();

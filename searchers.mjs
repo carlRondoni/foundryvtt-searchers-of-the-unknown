@@ -31,6 +31,9 @@ Hooks.once("init", () => {
   // "decimals" only sets the displayed decimals
   CONFIG.Combat.initiative = { formula: "1d10 + @ac", decimals: 2 };
 
+  // Last version whose welcome box this client has seen
+  game.settings.register(SYSTEM_ID, "welcomeSeen", { scope: "client", config: false, type: String, default: "" });
+
   const { DocumentSheetConfig } = foundry.applications.apps;
   DocumentSheetConfig.registerSheet(Actor, SYSTEM_ID, SotuActorSheet, {
     types: ["character", "monster"], makeDefault: true, label: "SOTU.SheetLabel"
@@ -306,5 +309,31 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
         return false;
       }
     });
+  });
+});
+
+// Welcome box for the GM, once per system version
+Hooks.once("ready", async () => {
+  if (!game.user.isGM || game.settings.get(SYSTEM_ID, "welcomeSeen") === game.system.version) return;
+  await game.settings.set(SYSTEM_ID, "welcomeSeen", game.system.version);
+  const items = ["SOTU.Welcome.Item1", "SOTU.Welcome.Item2", "SOTU.Welcome.Item3", "SOTU.Welcome.Item4"].map(k => `<li>${esc(loc(k))}</li>`).join("");
+  await foundry.applications.api.DialogV2.wait({
+    window: { title: loc("SOTU.Welcome.Title") },
+    content: `<p>${esc(loc("SOTU.Welcome.Intro", { version: game.system.version }))}</p><p><b>${esc(loc("SOTU.Welcome.Highlights"))}</b></p><ul>${items}</ul>`,
+    buttons: [
+      {
+        action: "open", label: loc("SOTU.Welcome.Open"), icon: "fa-solid fa-book-open", default: true,
+        callback: async () => {
+          // Open the first entry of the welcome compendium
+          const pack = game.packs.get(`${SYSTEM_ID}.welcome`);
+          const id = pack?.index.contents[0]?._id ?? (await pack?.getIndex())?.contents[0]?._id;
+          const doc = id ? await pack.getDocument(id) : null;
+          if (doc) doc.sheet.render(true);
+          else ui.notifications.warn(loc("SOTU.Welcome.Missing"));
+        }
+      },
+      { action: "close", label: loc("SOTU.Welcome.Close"), icon: "fa-solid fa-xmark" }
+    ],
+    rejectClose: false
   });
 });

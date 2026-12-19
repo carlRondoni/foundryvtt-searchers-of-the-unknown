@@ -85,6 +85,22 @@ if (manifest) {
   if (manifest?.packs?.some(p => !existsSync(join(ROOT, p.path)))) fail("Falta la carpeta del compendio: ejecuta node scripts/build-packs.mjs");
 }
 
+{
+  // Welcome journal: one text page per language
+  const f = "packs/_source/welcome/welcome.json";
+  if (!files.includes(f)) fail(`${f} no existe`);
+  else {
+    try {
+      const d = JSON.parse(read(f));
+      for (const name of ["Español", "English"]) {
+        const page = (d.pages ?? []).find(p => p.name === name);
+        if (!page || page.type !== "text" || !page.text?.content?.trim()) fail(`${f}: falta la página «${name}»`);
+      }
+      if (!/^[A-Za-z0-9]{16}$/.test(d._id ?? "") || (d.pages ?? []).some(p => !/^[A-Za-z0-9]{16}$/.test(p._id ?? ""))) fail(`${f}: _id no válido`);
+    } catch (e) { fail(`${f} inválido: ${e.message}`); }
+  }
+}
+
 if (errors.length) {
   console.error(`\n✖ ${errors.length} problema(s):\n` + errors.map(e => ` - ${e}`).join("\n"));
   process.exit(1);

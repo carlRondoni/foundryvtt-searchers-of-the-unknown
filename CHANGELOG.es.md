@@ -7,6 +7,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 ## [0.8.0] - Combate, prisioneros y monstruos de ejemplo
 
 ### Añadido
+- **Bienvenida**: un diario *Bienvenido / Welcome* en un compendio propio (páginas en español e inglés: qué es el sistema, novedades y dónde encontrarlas, aviso de proyecto de aficionado) y un cuadro breve para el DJ la primera vez que entra tras actualizar a una versión nueva, con un botón que abre el diario. No vuelve a salir hasta que cambia la versión.
 - **Compendio de monstruos de ejemplo** (*Monstruos (ejemplos)*): 30 criaturas listas para usar (araña, dragones, orco, troll, vampiro, zombi...) como actores de tipo monstruo con nombre bilingüe («Orc / Orco»), CA, MV, DG, PG medios y fórmula de PG (para usar **Tirar PG**), un arma por ataque con su propio daño y una breve nota bilingüe de habilidades especiales en la biografía. Ábrelo desde la barra de Compendios, arrastra una criatura a la escena o usa *Importar todo el contenido* para crear la carpeta completa en tu mundo.
 - **Aplicar daño**: la tirada de daño de un ataque muestra un botón **Aplicar N a <objetivo>** que lo resta de los PG del objetivo. Solo puede usarlo el DJ, y una vez.
 - **Personajes inconscientes**: un personaje a 0 PG o menos (una vez tirados sus PG) recibe el estado *Inconsciente* y "Inconsciente" en la ficha (y además *Sangrando* y "Herido" por debajo de 0).

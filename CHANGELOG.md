@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [0.8.0] - Combat, prisoners and example monsters
 
 ### Added
+- **Welcome**: a *Welcome* journal in its own compendium (Spanish and English pages: what the system is, what is new and where to find it, fan-project notice) and a short box for the GM the first time they enter after updating to a new version, with a button that opens the journal. It does not show again until the version changes.
 - **Example monsters compendium** (*Monsters (examples)*): 30 ready-to-use creatures (spider, dragons, orc, troll, vampire, zombie...) as monster actors with bilingual names ("Orc / Orco"), AC, MV, HD, average HP plus HP formula (to use **Roll HP**), one weapon per attack with its own damage, and a short bilingual note on special abilities in the biography. Open it from the Compendium sidebar, drag a creature to the scene, or use *Import All Content* to create the whole folder in your world.
 - **Apply damage**: the damage roll of an attack shows an **Apply N to <target>** button that subtracts it from the target's HP. Only the GM can use it, once.
 - **Unconscious characters**: a character at 0 HP or less (once its HP have been rolled) gets the *Unconscious* status and "Unconscious" on the sheet (plus *Bleeding* and "Wounded" below 0).
