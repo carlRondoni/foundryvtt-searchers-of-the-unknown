@@ -1,0 +1,34 @@
+{
+  "_id": "FE69cdaxJ3579AAc",
+  "name": "Specter / Espectro",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 600000,
+  "system": {
+    "ac": 4,
+    "mv": 12,
+    "hd": 4,
+    "hp": {
+      "value": 26,
+      "max": 26
+    },
+    "attacks": 1,
+    "damage": "1d6 + 1d4",
+    "hpFormula": "4d12",
+    "hpRolled": false,
+    "biography": "Its touch drains energy. Immune to sleep, charm and cold.\n\nSu toque drena energía. Inmune al sueño, al encantamiento y al frío."
+  },
+  "items": [
+    {
+      "_id": "HhNdUdZKMlgbh61J",
+      "name": "Touch / Toque",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d6 + 1d4",
+        "description": ""
+      }
+    }
+  ]
+}

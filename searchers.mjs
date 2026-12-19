@@ -133,7 +133,7 @@ async function combatEndSummary(combat) {
   const ids = pcs.map(a => a.uuid).join(",");
   if (remainder) content += `<br>${loc("SOTU.Chat.XPRemainder", { n: remainder })}`;
   if (share) {
-    content += `<br><button type="button" data-sotu-xp="${share}" data-pcs="${ids}">`
+    content += `<br><button type="button" data-sotu-xp="${share}" data-total="${xp}" data-pcs="${ids}">`
       + `${loc("SOTU.Chat.XPShare", { xp: share, n: pcs.length })}</button>`;
   }
   content += `<br><button type="button" data-sotu-rest data-pcs="${ids}">${loc("SOTU.Chat.PartyRest")}</button>`;
@@ -142,6 +142,9 @@ async function combatEndSummary(combat) {
 
 /** Actores a partir de la lista de uuid de un botón. */
 const actorsOf = async btn => (await Promise.all(btn.dataset.pcs.split(",").map(uuid => fromUuid(uuid)))).filter(a => a);
+
+/** Igual, pero sin los prisioneros de ahora (se pudo capturar después de terminar el combate). */
+const freePcsOf = async btn => (await actorsOf(btn)).filter(a => !a.captured);
 
 /* -------------------------------------------- */
 /*  Botones de los mensajes de chat             */
@@ -276,16 +279,26 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
 
   // Fin del combate: repartir PX
   html.querySelectorAll("[data-sotu-xp]").forEach(btn => {
+    let pcs = [];
     onceButton(message, btn, "xpGiven", "SOTU.Chat.XPGiven", async () => {
-      const xp = Number(btn.dataset.sotuXp);
-      for (const actor of await actorsOf(btn)) await actor.update({ "system.xp": actor.system.xp + xp });
-    }, { gmOnly: true });
+      // Reparto a partes iguales entre los que no son prisioneros en este momento
+      const xp = Math.floor(Number(btn.dataset.total) / pcs.length);
+      for (const actor of pcs) await actor.update({ "system.xp": actor.system.xp + xp });
+    }, {
+      gmOnly: true,
+      canUse: async () => {
+        pcs = await freePcsOf(btn);
+        if (pcs.length) return true;
+        ui.notifications.warn(loc("SOTU.Notify.NoFreePcs"));
+        return false;
+      }
+    });
   });
 
   // Fin del combate: descanso del grupo (los heridos necesitan descanso largo)
   html.querySelectorAll("[data-sotu-rest]").forEach(btn => {
+    let pcs = [];
     onceButton(message, btn, "restDone", "SOTU.Chat.Done", async () => {
-      const pcs = await actorsOf(btn);
       const rested = pcs.filter(a => !a.wounded);
       const needLong = pcs.filter(a => a.wounded);
       for (const actor of rested) await actor.rest();
@@ -294,6 +307,14 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
         : loc("SOTU.Chat.PartyRestedNone");
       if (needLong.length) content += `<br>${loc("SOTU.Chat.PartyNeedLongRest", { list: needLong.map(a => esc(a.name)).join(", ") })}`;
       await ChatMessage.create({ content });
-    }, { gmOnly: true });
+    }, {
+      gmOnly: true,
+      canUse: async () => {
+        pcs = await freePcsOf(btn);
+        if (pcs.length) return true;
+        ui.notifications.warn(loc("SOTU.Notify.NoFreePcs"));
+        return false;
+      }
+    });
   });
 });

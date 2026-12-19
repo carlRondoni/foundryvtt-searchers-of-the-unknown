@@ -1,0 +1,34 @@
+{
+  "_id": "TiHcBJJhAAVD2zz2",
+  "name": "Kobold",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 1600000,
+  "system": {
+    "ac": 7,
+    "mv": 6,
+    "hd": 1,
+    "hp": {
+      "value": 2,
+      "max": 2
+    },
+    "attacks": 1,
+    "damage": "1d4",
+    "hpFormula": "1d4",
+    "hpRolled": false,
+    "biography": ""
+  },
+  "items": [
+    {
+      "_id": "bdPoNOuhL6vwApFn",
+      "name": "Weapon / Arma",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    }
+  ]
+}

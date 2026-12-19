@@ -1,0 +1,34 @@
+{
+  "_id": "VmzOFpldEwGDQyMC",
+  "name": "Fishman / Hombre pez",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 1400000,
+  "system": {
+    "ac": 2,
+    "mv": 12,
+    "hd": 2,
+    "hp": {
+      "value": 11,
+      "max": 11
+    },
+    "attacks": 1,
+    "damage": "1d8",
+    "hpFormula": "2d8+2",
+    "hpRolled": false,
+    "biography": ""
+  },
+  "items": [
+    {
+      "_id": "AbdBRbuwHzWwd41G",
+      "name": "Weapon / Arma",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d8",
+        "description": ""
+      }
+    }
+  ]
+}

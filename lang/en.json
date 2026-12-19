@@ -121,6 +121,7 @@
   "SOTU.Notify.HPAlreadyRolled": "You already rolled HP for this level.",
   "SOTU.Notify.MonsterHPAlreadyRolled": "This monster's HP have already been rolled.",
   "SOTU.Notify.InCombat": "{name} is in a combat: its level and #AT cannot change until it leaves the combat.",
+  "SOTU.Notify.NoFreePcs": "All the characters are prisoners: there is nobody left to give XP to or to rest.",
   "SOTU.Notify.NeedXP": "You need {xp} XP to level up.",
   "SOTU.Notify.Wounded": "Below 0 HP: a normal rest is not enough. Use a long rest or healing magic.",
   "SOTU.Notify.NoTarget": "Target someone first: hover over their token and press T.",
@@ -138,5 +139,6 @@
   "SOTU.Sheet.ItemFreeDamage": "Damage (free)",
   "SOTU.Sheet.ItemFreeDamageHint": "e.g. 1d6+1d6 (empty: category damage)",
   "SOTU.Chat.MonsterHPRoll": "<b>{name}: hit points</b> ({formula}) → {max}",
-  "SOTU.Notify.BadFormula": "Invalid formula: {formula}"
+  "SOTU.Notify.BadFormula": "Invalid formula: {formula}",
+  "SOTU.Pack.Monsters": "Monsters (examples)"
 }

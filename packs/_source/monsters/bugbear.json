@@ -1,0 +1,34 @@
+{
+  "_id": "lj03gXgtRlmHF688",
+  "name": "Bugbear / Trasgo",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 2600000,
+  "system": {
+    "ac": 3,
+    "mv": 9,
+    "hd": 3,
+    "hp": {
+      "value": 16,
+      "max": 16
+    },
+    "attacks": 1,
+    "damage": "1d8",
+    "hpFormula": "3d8+3",
+    "hpRolled": false,
+    "biography": ""
+  },
+  "items": [
+    {
+      "_id": "Vu7S5VEuwts6WSwf",
+      "name": "Weapon / Arma",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d8",
+        "description": ""
+      }
+    }
+  ]
+}

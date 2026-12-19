@@ -1,0 +1,56 @@
+{
+  "_id": "Kbo0Ab2RJ0w9kpLo",
+  "name": "Troll",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 2800000,
+  "system": {
+    "ac": 5,
+    "mv": 12,
+    "hd": 6,
+    "hp": {
+      "value": 33,
+      "max": 33
+    },
+    "attacks": 3,
+    "damage": "1d10+1",
+    "hpFormula": "6d8+6",
+    "hpRolled": false,
+    "biography": "Regenerates 3 HP per turn after being wounded.\n\nRegenera 3 PG por turno tras ser herido."
+  },
+  "items": [
+    {
+      "_id": "tNKb7ibDQ8R8S3Nm",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4+4",
+        "description": ""
+      }
+    },
+    {
+      "_id": "iz7fwUBipniYWkuQ",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 200000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4+4",
+        "description": ""
+      }
+    },
+    {
+      "_id": "nwo0stMlLcMUagDU",
+      "name": "Bite / Mordisco",
+      "type": "weapon",
+      "sort": 300000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d10+1",
+        "description": ""
+      }
+    }
+  ]
+}

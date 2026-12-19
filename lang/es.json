@@ -121,6 +121,7 @@
   "SOTU.Notify.HPAlreadyRolled": "Ya tiraste los PG de este nivel.",
   "SOTU.Notify.MonsterHPAlreadyRolled": "Ya se han tirado los PG de este monstruo.",
   "SOTU.Notify.InCombat": "{name} está en un combate: su nivel y sus #AT no pueden cambiar hasta que salga del combate.",
+  "SOTU.Notify.NoFreePcs": "Todos los personajes son prisioneros: no queda nadie a quien dar PX o hacer descansar.",
   "SOTU.Notify.NeedXP": "Necesitas {xp} PX para subir de nivel.",
   "SOTU.Notify.Wounded": "Por debajo de 0 PG: un descanso normal no basta. Usa un descanso largo o magia curativa.",
   "SOTU.Notify.NoTarget": "Marca primero un objetivo: pasa el ratón por su token y pulsa T.",
@@ -138,5 +139,6 @@
   "SOTU.Sheet.ItemFreeDamage": "Daño (libre)",
   "SOTU.Sheet.ItemFreeDamageHint": "ej. 1d6+1d6 (vacío: daño de la categoría)",
   "SOTU.Chat.MonsterHPRoll": "<b>{name}: puntos de golpe</b> ({formula}) → {max}",
-  "SOTU.Notify.BadFormula": "Fórmula no válida: {formula}"
+  "SOTU.Notify.BadFormula": "Fórmula no válida: {formula}",
+  "SOTU.Pack.Monsters": "Monstruos (ejemplos)"
 }
