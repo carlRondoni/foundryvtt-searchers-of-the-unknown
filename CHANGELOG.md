@@ -4,7 +4,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow `0.MINOR.PATCH` (new feature → minor, fix → patch).
 
-## [0.8.0] - Combat improvements
+## [0.8.0] - Combat, prisoners and example monsters
 
 ### Added
 - **Example monsters compendium** (*Monsters (examples)*): 30 ready-to-use creatures (spider, dragons, orc, troll, vampire, zombie...) as monster actors with bilingual names ("Orc / Orco"), AC, MV, HD, average HP plus HP formula (to use **Roll HP**), one weapon per attack with its own damage, and a short bilingual note on special abilities in the biography. Open it from the Compendium sidebar, drag a creature to the scene, or use *Import All Content* to create the whole folder in your world.
@@ -29,6 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Chat buttons that can be used once now claim their use before acting, so two quick clicks do not repeat the action.
 - **Saving throw is strict**: it succeeds only on a d20 **lower than** level + 4 (equal fails), as in the rules. Stealth, stunts and attacks are unchanged.
 - **Scrolls no longer roll damage**: they keep name, spell level and description, and their effect is resolved by hand. An unconscious character cannot use them.
+- **Maintenance** (no effect on play): code comments are now short and in English; `release.sh` accepts the version as an argument and ships the `packs` folder; a `.gitignore` for build and test leftovers; rules summary (`docs/reglas.md`), combat notes (`docs/combate.md`) and a hand-testing guide in `docs/`; `scripts/build-packs.mjs` builds the compendium from `packs/_source`, and `scripts/check.mjs` validates it.
 
 ## [0.7.0] - Easy actions, initiative per attack, scrolls and starting weapons
 

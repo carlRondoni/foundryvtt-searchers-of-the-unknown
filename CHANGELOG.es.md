@@ -4,7 +4,7 @@
 
 Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen `0.MINOR.PATCH` (función nueva → minor, corrección → patch).
 
-## [0.8.0] - Mejoras en el combate
+## [0.8.0] - Combate, prisioneros y monstruos de ejemplo
 
 ### Añadido
 - **Compendio de monstruos de ejemplo** (*Monstruos (ejemplos)*): 30 criaturas listas para usar (araña, dragones, orco, troll, vampiro, zombi...) como actores de tipo monstruo con nombre bilingüe («Orc / Orco»), CA, MV, DG, PG medios y fórmula de PG (para usar **Tirar PG**), un arma por ataque con su propio daño y una breve nota bilingüe de habilidades especiales en la biografía. Ábrelo desde la barra de Compendios, arrastra una criatura a la escena o usa *Importar todo el contenido* para crear la carpeta completa en tu mundo.
@@ -29,6 +29,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 - Los botones del chat de un solo uso reclaman su uso antes de actuar, así que dos pulsaciones rápidas no repiten la acción.
 - **La salvación es estricta**: solo se supera con un d20 **menor que** nivel + 4 (igual falla), como dicen las reglas. Sigilo, proezas y ataque no cambian.
 - **Los pergaminos ya no tiran daño**: conservan nombre, nivel del conjuro y descripción, y su efecto se resuelve a mano. Un personaje inconsciente no puede usarlos.
+- **Mantenimiento** (sin efecto en el juego): comentarios del código cortos y en inglés; `release.sh` acepta la versión como argumento e incluye la carpeta `packs`; un `.gitignore` para restos de compilación y pruebas; resumen de reglas (`docs/reglas.md`), notas de combate (`docs/combate.md`) y guía de pruebas a mano en `docs/`; `scripts/build-packs.mjs` construye el compendio desde `packs/_source` y `scripts/check.mjs` lo valida.
 
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales
 
