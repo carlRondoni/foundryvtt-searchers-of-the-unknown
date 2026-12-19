@@ -22,6 +22,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 - **Atacar exige un objetivo**: sin un token marcado (pasa el ratón por encima y pulsa T), con varios objetivos o contra uno que ya está fuera de combate, el ataque no se tira y un aviso explica por qué. Un personaje a 0 PG o menos, o un monstruo muerto, no puede atacar.
 - El mensaje de ataque muestra el nombre del objetivo, y el **botón de daño solo aparece con un impacto**. Se tira una vez, y solo puede hacerlo el dueño del atacante o el DJ (nadie si el atacante ya no existe).
 - Los botones del chat de un solo uso reclaman su uso antes de actuar, así que dos pulsaciones rápidas no repiten la acción.
+- **La salvación es estricta**: solo se supera con un d20 **menor que** nivel + 4 (igual falla), como dicen las reglas. Sigilo, proezas y ataque no cambian.
 - **Los pergaminos ya no tiran daño**: conservan nombre, nivel del conjuro y descripción, y su efecto se resuelve a mano. Un personaje inconsciente no puede usarlos.
 
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales

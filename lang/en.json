@@ -65,6 +65,7 @@
   "SOTU.Race.dwarf": "Dwarf",
   "SOTU.Race.hobbit": "Hobbit",
   "SOTU.Race.elf": "Elf",
+  "SOTU.Chat.RollBelow": "<b>{label}</b> · must roll &lt; {target} · <b>{result}</b>",
   "SOTU.Chat.RollUnder": "<b>{label}</b> · must roll ≤ {target} · <b>{result}</b>",
   "SOTU.Chat.Success": "SUCCESS",
   "SOTU.Chat.Failure": "FAILURE",

@@ -22,6 +22,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Attacking requires one target**: without a targeted token (hover over it and press T), with several targets, or against a target already out of the fight, the attack is not rolled and a warning explains why. A character at 0 HP or less, or a dead monster, cannot attack.
 - The attack message shows the target's name, and the **damage button only appears on a hit**. It can be rolled once, by the attacker's owner or the GM (nobody if the attacker no longer exists).
 - Chat buttons that can be used once now claim their use before acting, so two quick clicks do not repeat the action.
+- **Saving throw is strict**: it succeeds only on a d20 **lower than** level + 4 (equal fails), as in the rules. Stealth, stunts and attacks are unchanged.
 - **Scrolls no longer roll damage**: they keep name, spell level and description, and their effect is resolved by hand. An unconscious character cannot use them.
 
 ## [0.7.0] - Easy actions, initiative per attack, scrolls and starting weapons

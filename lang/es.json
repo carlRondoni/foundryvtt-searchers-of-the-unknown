@@ -65,6 +65,7 @@
   "SOTU.Race.dwarf": "Enano",
   "SOTU.Race.hobbit": "Hobbit",
   "SOTU.Race.elf": "Elfo",
+  "SOTU.Chat.RollBelow": "<b>{label}</b> · debe sacar &lt; {target} · <b>{result}</b>",
   "SOTU.Chat.RollUnder": "<b>{label}</b> · debe sacar ≤ {target} · <b>{result}</b>",
   "SOTU.Chat.Success": "ÉXITO",
   "SOTU.Chat.Failure": "FALLO",

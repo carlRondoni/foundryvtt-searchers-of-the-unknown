@@ -160,12 +160,12 @@ export class SotuActor extends Actor {
   /* -------------------------------------------- */
 
   /** Tirada de d20 "por debajo": éxito si el resultado es <= objetivo. */
-  async rollUnder(label, target, formula = "1d20") {
+  async rollUnder(label, target, formula = "1d20", strict = false) {
     const roll = await new Roll(formula).evaluate();
-    const ok = roll.total <= target;
+    const ok = strict ? roll.total < target : roll.total <= target;
     await roll.toMessage({
       speaker: this.speaker,
-      flavor: loc("SOTU.Chat.RollUnder", { label, target, result: loc(ok ? "SOTU.Chat.Success" : "SOTU.Chat.Failure") })
+      flavor: loc(strict ? "SOTU.Chat.RollBelow" : "SOTU.Chat.RollUnder", { label, target, result: loc(ok ? "SOTU.Chat.Success" : "SOTU.Chat.Failure") })
     });
     return ok;
   }
@@ -176,9 +176,9 @@ export class SotuActor extends Actor {
     return this.rollUnder(label, this.system.ac + this.system.hd, easy ? "1d10" : "1d20");
   }
 
-  /** Salvación: d20 <= nivel + 4 */
+  /** Salvación: d20 < nivel + 4 (estricto) */
   save() {
-    return this.rollUnder(loc("SOTU.Chat.Save"), this.system.hd + 4);
+    return this.rollUnder(loc("SOTU.Chat.Save"), this.system.hd + 4, "1d20", true);
   }
 
   /** ¿Puede actuar? Un PJ inconsciente o un monstruo muerto, no. */
