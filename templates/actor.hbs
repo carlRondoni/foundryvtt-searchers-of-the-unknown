@@ -22,12 +22,12 @@
         {{else}}<input type="number" name="system.mv" value="{{system.mv}}">{{/if}}
       </div>
       <div class="stat"><label>{{#if isCharacter}}{{localize 'SOTU.Sheet.LevelHD'}}{{else}}{{localize 'SOTU.Sheet.HD'}}{{/if}}</label>
-        {{#if isCharacter}}<input type="number" name="system.level" value="{{system.level}}" min="1">
+        {{#if isCharacter}}<input type="number" name="system.level" value="{{system.level}}" min="1" {{#if inCombat}}readonly class="locked" title="{{inCombatTip}}"{{/if}}>
         {{else}}<input type="number" name="system.hd" value="{{system.hd}}" min="1">{{/if}}
       </div>
       <div class="stat"><label>{{localize 'SOTU.Sheet.Attacks'}}</label>
         {{#if isCharacter}}<span class="big">{{system.attacks}}</span>
-        {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1">{{/if}}
+        {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1" {{#if inCombat}}readonly class="locked" title="{{inCombatTip}}"{{/if}}>{{/if}}
       </div>
       <div class="stat hp {{#if hpAlert}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if hpAlert}} · {{hpAlert}}{{/if}}</label>
         <span class="hp-inputs">

@@ -119,6 +119,7 @@
   "SOTU.Chat.CaptureButton": "Capturar a {name}",
   "SOTU.Chat.CaptureDone": "Capturado",
   "SOTU.Notify.HPAlreadyRolled": "Ya tiraste los PG de este nivel.",
+  "SOTU.Notify.InCombat": "{name} está en un combate: su nivel y sus #AT no pueden cambiar hasta que salga del combate.",
   "SOTU.Notify.NeedXP": "Necesitas {xp} PX para subir de nivel.",
   "SOTU.Notify.Wounded": "Por debajo de 0 PG: un descanso normal no basta. Usa un descanso largo o magia curativa.",
   "SOTU.Notify.NoTarget": "Marca primero un objetivo: pasa el ratón por su token y pulsa T.",

@@ -21,7 +21,7 @@ La interfaz es **bilingüe (español / inglés)** y sigue el idioma de Foundry d
 - **Fin del combate**: un resumen privado para el DJ con los monstruos derrotados y botones para repartir los PX y para el descanso del grupo (sin botones y con una línea **TPK** si no queda ningún personaje en pie).
 - **PX que faltan para subir de nivel** junto al campo de PX de la ficha.
 - **Línea en el *Combat Tracker*** bajo cada combatiente: CA · DG · #AT · D.
-- **Iniciativa** `1d10 + CA`. Los personajes y monstruos con varios ataques entran en el combate una vez por ataque, así que tiran la iniciativa varias veces.
+- **Iniciativa** `1d10 + CA`. Los personajes y monstruos con varios ataques entran en el combate una vez por ataque, así que tiran la iniciativa varias veces. Mientras un personaje o monstruo está en un combate, su nivel (personajes) y sus #AT (monstruos) están bloqueados.
 - Armas como objetos (pequeña d4, distancia d6, cuerpo a cuerpo d8, dos manos d10). La ficha las cuenta frente al equipo inicial: tres armas, o dos y un escudo.
 - **Pergaminos**: un solo uso, y solo si el nivel del conjuro no supera al del personaje. Su efecto se resuelve a mano.
 - Selector de **raza** (humano, enano, hobbit, elfo), sin efecto en las reglas.

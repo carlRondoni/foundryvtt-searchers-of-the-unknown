@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - **Combat Tracker line** under each combatant, in the style of the rules: AC · HD · #AT · D.
 
 ### Changed
+- **Level and #AT are locked in combat**: while a character or monster has an entry in any combat (also not started), the level field, the **Level up** button and the monster **#AT** field cannot change, GM included (read-only fields and a warning; an API update gets those two values reverted with the same warning). Take the actor out of the combat, change it and add it back. Weapons and the rest of the sheet stay editable. A character joining combat already unconscious or captured is marked defeated in all its entries.
 - **Attacking requires one target**: without a targeted token (hover over it and press T), with several targets, or against a target already out of the fight, the attack is not rolled and a warning explains why. A character at 0 HP or less, or a dead monster, cannot attack.
 - The attack message shows the target's name, and the **damage button only appears on a hit**. It can be rolled once, by the attacker's owner or the GM (nobody if the attacker no longer exists).
 - Chat buttons that can be used once now claim their use before acting, so two quick clicks do not repeat the action.

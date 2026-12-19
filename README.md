@@ -21,7 +21,7 @@ The interface is **bilingual (English / Spanish)** and follows each user's Found
 - **End of combat**: a private summary for the GM with the defeated monsters and buttons to give the XP and for a party rest (with no buttons and a **TPK** line if no character is left standing).
 - **XP to level up** shown next to the XP field on the sheet.
 - **Combat Tracker line** under each combatant: AC · HD · #AT · D.
-- **Initiative** `1d10 + AC`. Characters and monsters with several attacks join combat once per attack, so they roll initiative several times.
+- **Initiative** `1d10 + AC`. Characters and monsters with several attacks join combat once per attack, so they roll initiative several times. While a character or monster is in a combat, its level (characters) and #AT (monsters) are locked.
 - Weapons as items (small d4, ranged d6, melee d8, two-handed d10). The sheet counts them against the starting gear: three weapons, or two and a shield.
 - **Scrolls**: single use, only if the spell level is not above the character's level. Their effect is resolved by hand.
 - **Race** selector (human, dwarf, hobbit, elf), with no effect on the rules.

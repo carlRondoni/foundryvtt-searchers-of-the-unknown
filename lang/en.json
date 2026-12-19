@@ -119,6 +119,7 @@
   "SOTU.Chat.CaptureButton": "Capture {name}",
   "SOTU.Chat.CaptureDone": "Captured",
   "SOTU.Notify.HPAlreadyRolled": "You already rolled HP for this level.",
+  "SOTU.Notify.InCombat": "{name} is in a combat: its level and #AT cannot change until it leaves the combat.",
   "SOTU.Notify.NeedXP": "You need {xp} XP to level up.",
   "SOTU.Notify.Wounded": "Below 0 HP: a normal rest is not enough. Use a long rest or healing magic.",
   "SOTU.Notify.NoTarget": "Target someone first: hover over their token and press T.",

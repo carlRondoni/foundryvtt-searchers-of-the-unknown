@@ -47,16 +47,29 @@ Hooks.once("init", () => {
 // Iniciativa por ataque: quien tiene varios #AT entra en el combate una vez por ataque
 Hooks.on("createCombatant", (combatant, options, userId) => {
   if (userId !== game.user.id || options.sotuExtra) return;
-  const attacks = combatant.actor?.system.attacks ?? 1;
-  if (attacks <= 1) return;
+  const actor = combatant.actor;
+  const attacks = actor?.system.attacks ?? 1;
   const { tokenId, sceneId, actorId, hidden } = combatant;
   const base = combatant.name;
   const extra = Array.from({ length: attacks - 1 }, (_, i) => ({
     tokenId, sceneId, actorId, hidden,
     name: loc("SOTU.Combat.AttackN", { name: base, n: i + 2 })
   }));
-  combatant.parent.createEmbeddedDocuments("Combatant", extra, { sotuExtra: true });
+  (async () => {
+    if (extra.length) await combatant.parent.createEmbeddedDocuments("Combatant", extra, { sotuExtra: true });
+    // Un PJ que entra ya inconsciente o preso queda derrotado en todas sus entradas
+    if (actor?.type === "character") await actor.syncDowned();
+  })();
 });
+
+// La ficha bloquea nivel y #AT mientras el actor está en combate: se redibuja al entrar o salir
+const refreshSheets = combatant => {
+  const actor = combatant.actor;
+  if (actor) Object.values(actor.apps ?? {}).forEach(app => app.render());
+};
+Hooks.on("createCombatant", refreshSheets);
+Hooks.on("deleteCombatant", refreshSheets);
+Hooks.on("deleteCombat", combat => combat.combatants.forEach(refreshSheets));
 
 // Línea de resumen (CA · DG · #AT · D) bajo el nombre de cada combatiente
 Hooks.on("renderCombatTracker", (app, html) => {

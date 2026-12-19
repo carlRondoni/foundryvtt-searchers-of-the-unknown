@@ -59,6 +59,8 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         actor.captured && loc("SOTU.Sheet.Captured"),
         actor.dead && loc("SOTU.Sheet.Dead")
       ].filter(Boolean).join(" · "),
+      inCombat: actor.inCombat,
+      inCombatTip: actor.inCombat ? loc("SOTU.Notify.InCombat", { name: actor.name }) : "",
       canLevelUp: isCharacter && actor.system.xp >= actor.system.xpNeeded,
       xpHint: isCharacter ? (actor.system.xp >= actor.system.xpNeeded
         ? loc("SOTU.Sheet.XPReady")

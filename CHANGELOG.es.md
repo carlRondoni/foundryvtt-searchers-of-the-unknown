@@ -20,6 +20,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 - **Línea en el Combat Tracker** bajo cada combatiente, al estilo de las reglas: CA · DG · #AT · D.
 
 ### Cambiado
+- **Nivel y #AT bloqueados en combate**: mientras un personaje o monstruo tenga una entrada en cualquier combate (también sin empezar), el campo nivel, el botón **Subir de nivel** y el campo **#AT** del monstruo no pueden cambiar, ni siquiera el DJ (campos de solo lectura y un aviso; una actualización por API revierte esos dos valores con el mismo aviso). Hay que sacar al actor del combate, cambiarlo y volver a meterlo. Las armas y el resto de la ficha siguen editables. Un personaje que entra al combate ya inconsciente o preso queda derrotado en todas sus entradas.
 - **Atacar exige un objetivo**: sin un token marcado (pasa el ratón por encima y pulsa T), con varios objetivos o contra uno que ya está fuera de combate, el ataque no se tira y un aviso explica por qué. Un personaje a 0 PG o menos, o un monstruo muerto, no puede atacar.
 - El mensaje de ataque muestra el nombre del objetivo, y el **botón de daño solo aparece con un impacto**. Se tira una vez, y solo puede hacerlo el dueño del atacante o el DJ (nadie si el atacante ya no existe).
 - Los botones del chat de un solo uso reclaman su uso antes de actuar, así que dos pulsaciones rápidas no repiten la acción.

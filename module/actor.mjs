@@ -42,6 +42,14 @@ export class SotuActor extends Actor {
     return this.knockedOut || this.dead || this.captured;
   }
 
+  /**
+   * En combate: tiene algún combatiente en algún combate (activo o no). Con un token no enlazado cuenta solo
+   * el combatiente de ese token (lo resuelve getCombatantsByActor).
+   */
+  get inCombat() {
+    return game.combats.some(c => c.getCombatantsByActor(this).length);
+  }
+
   /** Línea de resumen para el Combat Tracker, al estilo del PDF (solo lo que se usa en combate). */
   get combatSummary() {
     const s = this.system;
@@ -62,6 +70,15 @@ export class SotuActor extends Actor {
   /** Guarda los PG anteriores para saber, en _onUpdate, si ha caído o se ha recuperado. */
   async _preUpdate(changes, options, user) {
     if ((await super._preUpdate(changes, options, user)) === false) return false;
+    // Red de seguridad: en combate no cambia el número de ataques (nivel del PJ, #AT del monstruo); el resto sí
+    const locked = this.type === "character" ? "system.level" : "system.attacks";
+    if (foundry.utils.hasProperty(changes, locked) && this.inCombat) {
+      const value = foundry.utils.getProperty(changes, locked);
+      foundry.utils.setProperty(changes, locked, foundry.utils.getProperty(this._source, locked));
+      if (value !== foundry.utils.getProperty(this._source, locked)) {
+        ui.notifications.warn(loc("SOTU.Notify.InCombat", { name: this.name }));
+      }
+    }
     if (foundry.utils.hasProperty(changes, "system.hp.value")) options.sotuOldHp = this.system.hp.value;
   }
 
@@ -133,6 +150,9 @@ export class SotuActor extends Actor {
       if (toggle.length) await combat.updateEmbeddedDocuments("Combatant", toggle.map(c => ({ _id: c.id, defeated: down })));
     }
   }
+
+  /** Marca como derrotadas las entradas del PJ caído (inconsciente o preso); la usa el hook al añadirlo al combate. */
+  syncDowned() { return this.#syncDowned(); }
 
   /** Combates que contienen a este actor (el activo primero). */
   #combats() {
@@ -375,6 +395,7 @@ export class SotuActor extends Actor {
   /** Subir de nivel: +1 nivel y reactiva la tirada de PG. */
   async levelUp() {
     if (!this.#notCaptured()) return;
+    if (this.inCombat) return ui.notifications.warn(loc("SOTU.Notify.InCombat", { name: this.name }));
     const s = this.system;
     if (s.xp < s.xpNeeded) return ui.notifications.warn(loc("SOTU.Notify.NeedXP", { xp: s.xpNeeded }));
     const level = s.level + 1;
