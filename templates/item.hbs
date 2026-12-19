@@ -4,14 +4,16 @@
     <label>{{localize 'SOTU.Sheet.ItemCategory'}}
       <select name="system.category">{{selectOptions categories selected=system.category}}</select>
     </label>
+    {{#if freeDamage}}
+    <label>{{localize 'SOTU.Sheet.ItemFreeDamage'}}
+      <input type="text" name="system.damageFormula" value="{{system.damageFormula}}" placeholder="{{localize 'SOTU.Sheet.ItemFreeDamageHint'}}">
+    </label>
+    {{/if}}
     <div>{{localize 'SOTU.Sheet.ItemDamage'}} <b>{{system.damage}}</b></div>
   {{/if}}
   {{#if isScroll}}
     <label>{{localize 'SOTU.Sheet.SpellLevel'}}
       <input type="number" name="system.level" value="{{system.level}}" min="1">
-    </label>
-    <label>{{localize 'SOTU.Sheet.ItemDanger'}}
-      <select name="system.danger">{{selectOptions dangers selected=system.danger}}</select>
     </label>
   {{/if}}
   <textarea name="system.description" placeholder="{{localize 'SOTU.Sheet.ItemDescription'}}">{{system.description}}</textarea>

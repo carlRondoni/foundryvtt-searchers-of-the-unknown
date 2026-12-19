@@ -1,12 +1,10 @@
 import { SYSTEM_ID, ARMORS, WEAPONS, RACES, loc, localized } from "./config.mjs";
-import { SCROLL_DANGERS } from "./data.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const TPL = `systems/${SYSTEM_ID}/templates`;
 
 export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
-  /** Pestaña activa; se conserva entre re-renderizados. */
   #tab = "sheet";
 
   static DEFAULT_OPTIONS = {
@@ -24,6 +22,8 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       levelUp: SotuActorSheet.#levelUp,
       danger: SotuActorSheet.#danger,
       morale: SotuActorSheet.#morale,
+      capture: SotuActorSheet.#capture,
+      release: SotuActorSheet.#release,
       addWeapon: SotuActorSheet.#addWeapon,
       addScroll: SotuActorSheet.#addScroll,
       useScroll: SotuActorSheet.#useScroll,
@@ -40,7 +40,7 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const actor = this.document;
     const isCharacter = actor.type === "character";
     const weapons = actor.itemTypes.weapon;
-    // Equipo inicial: tres armas, o dos armas y un escudo (solo informativo)
+    // Starting gear: three weapons, or two and a shield (informational only)
     const weaponMax = actor.system.shield ? 2 : 3;
     const ac = loc("SOTU.Sheet.AC");
     const mv = loc("SOTU.Sheet.MV");
@@ -48,8 +48,23 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       actor,
       system: actor.system,
       isCharacter,
+      canRollMonsterHP: !isCharacter && !!actor.system.hpFormula.trim() && !actor.system.hpRolled,
       wounded: actor.wounded,
+      isGM: game.user.isGM,
+      captured: actor.captured,
+      // HP states on the sheet: unconscious PC (<= 0), wounded (< 0), dead monster (<= 0)
+      hpAlert: [
+        actor.knockedOut && loc("SOTU.Sheet.Unconscious"),
+        actor.wounded && loc("SOTU.Sheet.Wounded"),
+        actor.captured && loc("SOTU.Sheet.Captured"),
+        actor.dead && loc("SOTU.Sheet.Dead")
+      ].filter(Boolean).join(" · "),
+      inCombat: actor.inCombat,
+      inCombatTip: actor.inCombat ? loc("SOTU.Notify.InCombat", { name: actor.name }) : "",
       canLevelUp: isCharacter && actor.system.xp >= actor.system.xpNeeded,
+      xpHint: isCharacter ? (actor.system.xp >= actor.system.xpNeeded
+        ? loc("SOTU.Sheet.XPReady")
+        : loc("SOTU.Sheet.XPToGo", { xp: actor.system.xpNeeded - actor.system.xp })) : "",
       tabs: [
         { id: "sheet", label: loc("SOTU.Sheet.TabSheet"), active: this.#tab === "sheet" },
         {
@@ -84,6 +99,8 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #levelUp() { return this.document.levelUp(); }
   static #danger(event, target) { return this.document.danger(target.dataset.dice); }
   static #morale() { return this.document.morale(); }
+  static #capture() { return this.document.setCaptured(true); }
+  static #release() { return this.document.setCaptured(false); }
   static #addWeapon() {
     return this.document.createEmbeddedDocuments("Item", [{ name: loc("SOTU.Sheet.NewWeapon"), type: "weapon" }]);
   }
@@ -122,8 +139,8 @@ export class SotuItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       system: item.system,
       isWeapon: item.type === "weapon",
       isScroll: item.type === "scroll",
-      categories: localized(WEAPONS, w => `${loc(w.label)} · ${w.die}`),
-      dangers: Object.fromEntries(SCROLL_DANGERS.map(d => [d, d || loc("SOTU.Sheet.NoDanger")]))
+      freeDamage: item.type === "weapon" && item.parent?.type === "monster",
+      categories: localized(WEAPONS, w => `${loc(w.label)} · ${w.die}`)
     });
   }
 }

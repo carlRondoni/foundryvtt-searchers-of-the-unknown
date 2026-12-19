@@ -1,0 +1,56 @@
+{
+  "_id": "AfNm3tcylEh81oPZ",
+  "name": "Ghoul / Necrófago",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 1900000,
+  "system": {
+    "ac": 6,
+    "mv": 9,
+    "hd": 2,
+    "hp": {
+      "value": 9,
+      "max": 9
+    },
+    "attacks": 3,
+    "damage": "1d6",
+    "hpFormula": "2d8",
+    "hpRolled": false,
+    "biography": "Paralyzes its victims unless they pass a saving throw.\n\nParaliza a sus víctimas si fallan la tirada de salvación."
+  },
+  "items": [
+    {
+      "_id": "F0COxuE0ILt9r0yj",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    },
+    {
+      "_id": "T85OF99FVkrERlqG",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 200000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    },
+    {
+      "_id": "xh3OFIsVxuiMcUHW",
+      "name": "Bite / Mordisco",
+      "type": "weapon",
+      "sort": 300000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d6",
+        "description": ""
+      }
+    }
+  ]
+}

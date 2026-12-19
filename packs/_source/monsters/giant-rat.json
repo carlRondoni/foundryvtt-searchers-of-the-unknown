@@ -1,0 +1,34 @@
+{
+  "_id": "ANprHahPpoxrqs63",
+  "name": "Giant Rat / Rata gigante",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 2400000,
+  "system": {
+    "ac": 8,
+    "mv": 12,
+    "hd": 1,
+    "hp": {
+      "value": 3,
+      "max": 3
+    },
+    "attacks": 1,
+    "damage": "1d4",
+    "hpFormula": "1d6",
+    "hpRolled": false,
+    "biography": "Its bite may spread disease (saving throw).\n\nSu mordisco puede contagiar una enfermedad (tirada de salvación)."
+  },
+  "items": [
+    {
+      "_id": "eeUQrXjb0H8Faagh",
+      "name": "Bite / Mordisco",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    }
+  ]
+}

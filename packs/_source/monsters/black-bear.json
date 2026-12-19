@@ -1,0 +1,56 @@
+{
+  "_id": "dl9m17Apj6UTWToq",
+  "name": "Black Bear / Oso negro",
+  "type": "monster",
+  "folder": "DlRDK9tTyxpzItgh",
+  "sort": 2200000,
+  "system": {
+    "ac": 6,
+    "mv": 9,
+    "hd": 3,
+    "hp": {
+      "value": 19,
+      "max": 19
+    },
+    "attacks": 3,
+    "damage": "1d6",
+    "hpFormula": "3d8+6",
+    "hpRolled": false,
+    "biography": ""
+  },
+  "items": [
+    {
+      "_id": "WvphcX2f268oonsr",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 100000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    },
+    {
+      "_id": "FnO1IygBJNpdALcL",
+      "name": "Bite / Mordisco",
+      "type": "weapon",
+      "sort": 200000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d6",
+        "description": ""
+      }
+    },
+    {
+      "_id": "KlF9PreWGeMLF0GH",
+      "name": "Claw / Garra",
+      "type": "weapon",
+      "sort": 300000,
+      "system": {
+        "category": "melee",
+        "damageFormula": "1d4",
+        "description": ""
+      }
+    }
+  ]
+}

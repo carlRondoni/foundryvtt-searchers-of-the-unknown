@@ -9,7 +9,6 @@
     {{/each}}
   </nav>
 
-  {{!-- ===================== TAB: SHEET ===================== --}}
   <div class="sotu-panel {{#if showSheet}}active{{/if}}" data-panel="sheet">
 
     <div class="sotu-stats">
@@ -22,14 +21,14 @@
         {{else}}<input type="number" name="system.mv" value="{{system.mv}}">{{/if}}
       </div>
       <div class="stat"><label>{{#if isCharacter}}{{localize 'SOTU.Sheet.LevelHD'}}{{else}}{{localize 'SOTU.Sheet.HD'}}{{/if}}</label>
-        {{#if isCharacter}}<input type="number" name="system.level" value="{{system.level}}" min="1">
+        {{#if isCharacter}}<input type="number" name="system.level" value="{{system.level}}" min="1" {{#if inCombat}}readonly class="locked" title="{{inCombatTip}}"{{/if}}>
         {{else}}<input type="number" name="system.hd" value="{{system.hd}}" min="1">{{/if}}
       </div>
       <div class="stat"><label>{{localize 'SOTU.Sheet.Attacks'}}</label>
         {{#if isCharacter}}<span class="big">{{system.attacks}}</span>
-        {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1">{{/if}}
+        {{else}}<input type="number" name="system.attacks" value="{{system.attacks}}" min="1" {{#if inCombat}}readonly class="locked" title="{{inCombatTip}}"{{/if}}>{{/if}}
       </div>
-      <div class="stat hp {{#if wounded}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if wounded}} · {{localize 'SOTU.Sheet.Wounded'}}{{/if}}</label>
+      <div class="stat hp {{#if hpAlert}}wounded{{/if}}"><label>{{localize 'SOTU.Sheet.HP'}}{{#if hpAlert}} · {{hpAlert}}{{/if}}</label>
         <span class="hp-inputs">
           <input type="number" name="system.hp.value" value="{{system.hp.value}}">
           /
@@ -45,7 +44,7 @@
         <select name="system.armor">{{selectOptions armors selected=system.armor}}</select>
       </label>
       <label class="inline"><input type="checkbox" name="system.shield" {{checked system.shield}}> {{localize 'SOTU.Sheet.Shield'}}</label>
-      <label>{{localize 'SOTU.Sheet.XP'}} <input type="number" name="system.xp" value="{{system.xp}}" min="0"> / {{system.xpNeeded}}</label>
+      <label class="xp-row">{{localize 'SOTU.Sheet.XP'}} <input type="number" name="system.xp" value="{{system.xp}}" min="0"> {{#if xpHint}}<span class="xp-hint">{{xpHint}}</span>{{/if}}</label>
       <div class="buttons">
         {{#unless system.hpRolled}}
           <button type="button" data-action="rollHP">{{localize 'SOTU.Sheet.RollHP' level=system.level}}</button>
@@ -53,12 +52,21 @@
         {{#if canLevelUp}}
           <button type="button" data-action="levelUp">{{localize 'SOTU.Sheet.LevelUp'}}</button>
         {{/if}}
+        {{#if isGM}}
+          {{#if captured}}
+            <button type="button" data-action="release">{{localize 'SOTU.Sheet.Release'}}</button>
+          {{else}}
+            <button type="button" data-action="capture">{{localize 'SOTU.Sheet.Capture'}}</button>
+          {{/if}}
+        {{/if}}
       </div>
     </fieldset>
     {{else}}
     <fieldset class="sotu-gear">
       <legend>{{localize 'SOTU.Sheet.MonsterLegend'}}</legend>
       <label>{{localize 'SOTU.Sheet.Damage'}} <input type="text" name="system.damage" value="{{system.damage}}"></label>
+      <label>{{localize 'SOTU.Sheet.HPFormula'}} <input type="text" name="system.hpFormula" value="{{system.hpFormula}}" placeholder="4d8+4"></label>
+      {{#if canRollMonsterHP}}<div class="buttons"><button type="button" data-action="rollHP">{{localize 'SOTU.Sheet.RollMonsterHP' formula=system.hpFormula}}</button></div>{{/if}}
       <div>{{localize 'SOTU.Sheet.XPValue'}} <b>{{system.xpValue}}</b></div>
     </fieldset>
     {{/if}}
@@ -119,7 +127,7 @@
         <li data-item-id="{{this.id}}">
           <img src="{{this.img}}" width="24" height="24">
           <span class="wname">{{this.name}}</span>
-          <span>{{localize 'SOTU.Sheet.ScrollLevel' level=this.system.level}}{{#if this.system.danger}} · {{this.system.danger}}{{/if}}</span>
+          <span>{{localize 'SOTU.Sheet.ScrollLevel' level=this.system.level}}</span>
           <button type="button" data-action="useScroll">{{localize 'SOTU.Sheet.UseScroll'}}</button>
           <button type="button" data-action="editItem" title="{{localize 'SOTU.Sheet.EditWeapon'}}">✎</button>
           <button type="button" data-action="deleteItem" title="{{localize 'SOTU.Sheet.DeleteWeapon'}}">🗑</button>
@@ -130,7 +138,6 @@
     {{/if}}
   </div>
 
-  {{!-- ============ TAB: BACKGROUND / DESCRIPTION ============ --}}
   <div class="sotu-panel {{#if showBackground}}active{{/if}}" data-panel="background">
 
     {{#if isCharacter}}
