@@ -19,3 +19,9 @@ export function moraleButton(tokenUuid, tokenId, name, hd) {
   return `<button type="button" data-sotu-morale data-token-uuid="${esc(tokenUuid)}" data-token-id="${esc(tokenId)}">`
     + `${loc("SOTU.Chat.MoraleButton", { name: esc(name), hd })}</button>`;
 }
+
+/** Botón de capturar a un PJ inconsciente (resumen de fin de combate). Solo lo usa el DJ (ver searchers.mjs). */
+export function captureButton(actor) {
+  return `<button type="button" data-sotu-capture data-actor-uuid="${esc(actor.uuid)}" data-actor-id="${esc(actor.id)}">`
+    + `${loc("SOTU.Chat.CaptureButton", { name: esc(actor.name) })}</button>`;
+}

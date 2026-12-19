@@ -16,6 +16,7 @@ export class CharacterData extends TypeDataModel {
         max: int(0) // se fija con la primera tirada de 1d8
       }),
       hpRolled: new BooleanField({ initial: false }),
+      captured: new BooleanField({ initial: false }), // prisionero: inutilizado hasta que el DJ lo libere
       armor: new StringField({ required: true, initial: "none", choices: Object.keys(ARMORS) }),
       shield: new BooleanField({ initial: false }),
       race: new StringField({ required: true, initial: "human", choices: Object.keys(RACES) }),

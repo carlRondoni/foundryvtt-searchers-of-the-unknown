@@ -23,6 +23,8 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       levelUp: SotuActorSheet.#levelUp,
       danger: SotuActorSheet.#danger,
       morale: SotuActorSheet.#morale,
+      capture: SotuActorSheet.#capture,
+      release: SotuActorSheet.#release,
       addWeapon: SotuActorSheet.#addWeapon,
       addScroll: SotuActorSheet.#addScroll,
       useScroll: SotuActorSheet.#useScroll,
@@ -48,10 +50,13 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system: actor.system,
       isCharacter,
       wounded: actor.wounded,
+      isGM: game.user.isGM,
+      captured: actor.captured,
       // Estados de PG en la ficha: PJ inconsciente (≤ 0) y herido (< 0); monstruo muerto (≤ 0)
       hpAlert: [
         actor.knockedOut && loc("SOTU.Sheet.Unconscious"),
         actor.wounded && loc("SOTU.Sheet.Wounded"),
+        actor.captured && loc("SOTU.Sheet.Captured"),
         actor.dead && loc("SOTU.Sheet.Dead")
       ].filter(Boolean).join(" · "),
       canLevelUp: isCharacter && actor.system.xp >= actor.system.xpNeeded,
@@ -92,6 +97,8 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #levelUp() { return this.document.levelUp(); }
   static #danger(event, target) { return this.document.danger(target.dataset.dice); }
   static #morale() { return this.document.morale(); }
+  static #capture() { return this.document.setCaptured(true); }
+  static #release() { return this.document.setCaptured(false); }
   static #addWeapon() {
     return this.document.createEmbeddedDocuments("Item", [{ name: loc("SOTU.Sheet.NewWeapon"), type: "weapon" }]);
   }

@@ -53,6 +53,13 @@
         {{#if canLevelUp}}
           <button type="button" data-action="levelUp">{{localize 'SOTU.Sheet.LevelUp'}}</button>
         {{/if}}
+        {{#if isGM}}
+          {{#if captured}}
+            <button type="button" data-action="release">{{localize 'SOTU.Sheet.Release'}}</button>
+          {{else}}
+            <button type="button" data-action="capture">{{localize 'SOTU.Sheet.Capture'}}</button>
+          {{/if}}
+        {{/if}}
       </div>
     </fieldset>
     {{else}}

@@ -2,14 +2,31 @@ import { SotuActor } from "./module/actor.mjs";
 import { CharacterData, MonsterData, WeaponData, ScrollData } from "./module/data.mjs";
 import { SotuActorSheet, SotuItemSheet } from "./module/sheets.mjs";
 import { SYSTEM_ID, loc } from "./module/config.mjs";
-import { esc, whisperGM, applyButton } from "./module/chat.mjs";
+import { esc, whisperGM, applyButton, captureButton } from "./module/chat.mjs";
+
+/** Combate: un PJ prisionero no tira iniciativa (ni solo ni con "tirar todos"). */
+class SotuCombat extends Combat {
+  async rollInitiative(ids, options) {
+    const list = typeof ids === "string" ? [ids] : ids;
+    const allowed = list.filter(id => !this.combatants.get(id)?.actor?.captured);
+    if (allowed.length < list.length && !allowed.length) {
+      const actor = this.combatants.get(list[0])?.actor;
+      ui.notifications.warn(loc("SOTU.Notify.Captured", { name: actor?.name }));
+    }
+    return allowed.length ? super.rollInitiative(allowed, options) : this;
+  }
+}
 
 Hooks.once("init", () => {
   console.log("Searchers of the Unknown | Inicializando / Initializing");
 
   CONFIG.Actor.documentClass = SotuActor;
+  CONFIG.Combat.documentClass = SotuCombat;
   CONFIG.Actor.dataModels = { character: CharacterData, monster: MonsterData };
   CONFIG.Item.dataModels = { weapon: WeaponData, scroll: ScrollData };
+
+  // Estado propio del PJ prisionero (el nombre es una clave de idioma: Foundry la traduce al mostrarla)
+  CONFIG.statusEffects.push({ id: "captured", name: "SOTU.Status.Captured", img: "icons/svg/net.svg" });
 
   // Iniciativa: 1d10 + CA. "decimals" solo indica los decimales que se muestran.
   CONFIG.Combat.initiative = { formula: "1d10 + @ac", decimals: 2 };
@@ -70,8 +87,10 @@ Hooks.on("deleteCombat", (combat, options, userId) => {
 
 async function combatEndSummary(combat) {
   // Personajes: un actor puede tener varias entradas (iniciativa por ataque), se agrupan por actor
-  const pcs = [...new Map(combat.combatants
+  const all = [...new Map(combat.combatants
     .filter(c => c.actor?.type === "character").map(c => [c.actor.uuid, c.actor])).values()];
+  // Los prisioneros no cuentan para el reparto de PX ni el descanso
+  const pcs = all.filter(a => !a.captured);
 
   // Monstruos derrotados: los anotados al caer (con sus PX, por si se borró el token) más los que
   // siguen en el combate. Cada token cuenta aparte; las entradas extra comparten tokenId.
@@ -91,6 +110,9 @@ async function combatEndSummary(combat) {
   content += list.length
     ? loc("SOTU.Chat.CombatDefeated", { list: list.map(m => esc(m.name)).join(", "), xp })
     : loc("SOTU.Chat.CombatNoDefeated");
+  // Un botón para capturar a cada PJ inconsciente (también en el TPK)
+  const downed = pcs.filter(a => a.knockedOut);
+  if (downed.length) content += `<br>${downed.map(captureButton).join("<br>")}`;
   if (tpk) return void await whisperGM(content);
 
   const share = Math.floor(xp / pcs.length);
@@ -192,6 +214,10 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       actorUuid,
       canUse: async () => {
         actor = await fromUuid(actorUuid);
+        if (actor?.captured) {
+          ui.notifications.warn(loc("SOTU.Notify.Captured", { name: actor.name }));
+          return false;
+        }
         if (actor?.isOwner) return true;
         ui.notifications.warn(loc("SOTU.Notify.NotYourAttack"));
         return false;
@@ -224,6 +250,15 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
         return false;
       }
     });
+  });
+
+  // Fin del combate: capturar a un PJ inconsciente (solo el DJ, una vez por personaje)
+  html.querySelectorAll("[data-sotu-capture]").forEach(btn => {
+    onceButton(message, btn, `captureDone-${btn.dataset.actorId}`, "SOTU.Chat.CaptureDone", async () => {
+      const actor = await fromUuid(btn.dataset.actorUuid);
+      if (!actor || actor.captured) return false;
+      await actor.setCaptured(true);
+    }, { gmOnly: true });
   });
 
   // Fin del combate: repartir PX

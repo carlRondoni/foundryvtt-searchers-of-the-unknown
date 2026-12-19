@@ -32,9 +32,14 @@ export class SotuActor extends Actor {
     return this.type === "monster" && this.system.hp.value <= 0;
   }
 
+  /** Prisionero: PJ capturado por los monstruos; el DJ lo marca y lo libera. */
+  get captured() {
+    return this.type === "character" && this.system.captured;
+  }
+
   /** Fuera de combate: ni puede actuar ni se le puede atacar. */
   get outOfCombat() {
-    return this.knockedOut || this.dead;
+    return this.knockedOut || this.dead || this.captured;
   }
 
   /** Línea de resumen para el Combat Tracker, al estilo del PDF (solo lo que se usa en combate). */
@@ -63,7 +68,9 @@ export class SotuActor extends Actor {
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
     // Solo el cliente que hizo el cambio, para no repetirlo en cada jugador conectado
-    if (userId !== game.user.id || changed.system?.hp === undefined) return;
+    if (userId !== game.user.id) return;
+    if (this.type === "character" && changed.system?.captured !== undefined) this.#capturedChanged();
+    if (changed.system?.hp === undefined) return;
     const oldHP = options.sotuOldHp;
     if (this.type === "character") {
       this.toggleStatusEffect("unconscious", { active: this.knockedOut });
@@ -96,13 +103,29 @@ export class SotuActor extends Actor {
     }
   }
 
+  /** Prisionero: estado en el token, entradas derrotadas en el tracker y, al capturarlo, aviso privado. */
+  async #capturedChanged() {
+    await this.toggleStatusEffect("captured", { active: this.captured });
+    await this.#syncDowned();
+    if (!this.captured) return;
+    // Aviso al DJ y a los jugadores dueños del personaje; los demás no lo ven
+    const whisper = game.users.filter(u => this.testUserPermission(u, "OWNER")).map(u => u.id);
+    await ChatMessage.create({ speaker: this.speaker, whisper, content: loc("SOTU.Chat.Captured", { name: esc(this.name) }) });
+  }
+
+  /** Captura o libera al PJ (solo el DJ). */
+  setCaptured(on) {
+    if (!game.user.isGM || this.type !== "character" || this.captured === on) return;
+    return this.update({ "system.captured": on });
+  }
+
   /**
-   * PJ inconsciente: marca como derrotadas (sin calavera) todas sus entradas en los combates donde
+   * PJ inconsciente o prisionero: marca como derrotadas (sin calavera) todas sus entradas en los combates donde
    * está, y las desmarca al curarlo. Solo el DJ; no toca a los monstruos.
    */
   async #syncDowned() {
     if (!game.user.isGM) return;
-    const down = this.knockedOut;
+    const down = this.knockedOut || this.captured;
     for (const combat of this.#combats()) {
       const toggle = combat.getCombatantsByActor(this).filter(c => c.defeated !== down);
       if (toggle.length) await combat.updateEmbeddedDocuments("Combatant", toggle.map(c => ({ _id: c.id, defeated: down })));
@@ -172,19 +195,28 @@ export class SotuActor extends Actor {
 
   /** Sigilo y proezas: d20 <= CA + nivel. Si el DJ la considera fácil, 1d10. */
   stealth(easy = false) {
+    if (!this.#notCaptured()) return;
     const label = loc(easy ? "SOTU.Chat.StealthEasy" : "SOTU.Chat.Stealth");
     return this.rollUnder(label, this.system.ac + this.system.hd, easy ? "1d10" : "1d20");
   }
 
   /** Salvación: d20 < nivel + 4 (estricto) */
   save() {
+    if (!this.#notCaptured()) return;
     return this.rollUnder(loc("SOTU.Chat.Save"), this.system.hd + 4, "1d20", true);
   }
 
-  /** ¿Puede actuar? Un PJ inconsciente o un monstruo muerto, no. */
+  /** ¿Puede actuar? Un PJ inconsciente o prisionero o un monstruo muerto, no. */
   #canAct() {
     if (!this.outOfCombat) return true;
-    ui.notifications.warn(loc("SOTU.Notify.CannotAct", { name: this.name }));
+    ui.notifications.warn(loc(this.captured ? "SOTU.Notify.Captured" : "SOTU.Notify.CannotAct", { name: this.name }));
+    return false;
+  }
+
+  /** Acciones que un PJ inconsciente sí puede hacer (descansar, tiradas) pero un prisionero no. */
+  #notCaptured() {
+    if (!this.captured) return true;
+    ui.notifications.warn(loc("SOTU.Notify.Captured", { name: this.name }));
     return false;
   }
 
@@ -225,6 +257,7 @@ export class SotuActor extends Actor {
 
   /** Peligros: 1d8 (mata a un hombre), 2d8 (caballo), 4d8 (ogro) */
   async danger(formula) {
+    if (!this.#notCaptured()) return;
     const roll = await new Roll(formula).evaluate();
     await roll.toMessage({ speaker: this.speaker, flavor: loc("SOTU.Chat.DangerFlavor", { formula }) });
   }
@@ -264,19 +297,21 @@ export class SotuActor extends Actor {
 
   /** Descanso: todos los PG se restauran al máximo, salvo si el PJ está por debajo de 0 PG. */
   rest() {
+    if (!this.#notCaptured()) return;
     if (this.wounded) return ui.notifications.warn(loc("SOTU.Notify.Wounded"));
     return this.update({ "system.hp.value": this.system.hp.max });
   }
 
   /** Descanso largo: el DJ decide cuándo ha pasado; recupera todos los PG de un PJ herido. */
   async longRest() {
-    if (!this.wounded) return;
+    if (!this.wounded || !this.#notCaptured()) return;
     await ChatMessage.create({ speaker: this.speaker, content: loc("SOTU.Chat.LongRest", { name: this.name }) });
     return this.update({ "system.hp.value": this.system.hp.max });
   }
 
   /** PG: nivel d8, quedándose con el mejor entre el nuevo total y el anterior. */
   async rollHP() {
+    if (!this.#notCaptured()) return;
     const s = this.system;
     if (s.hpRolled) return ui.notifications.warn(loc("SOTU.Notify.HPAlreadyRolled"));
 
@@ -296,6 +331,7 @@ export class SotuActor extends Actor {
 
   /** Subir de nivel: +1 nivel y reactiva la tirada de PG. */
   async levelUp() {
+    if (!this.#notCaptured()) return;
     const s = this.system;
     if (s.xp < s.xpNeeded) return ui.notifications.warn(loc("SOTU.Notify.NeedXP", { xp: s.xpNeeded }));
     const level = s.level + 1;
