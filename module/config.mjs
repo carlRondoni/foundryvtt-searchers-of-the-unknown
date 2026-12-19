@@ -1,9 +1,9 @@
 export const SYSTEM_ID = "searchers-of-the-unknown";
 
-/** Localiza una clave; con datos sustituye los {placeholders}. */
+/** Localizes a key; with data, substitutes the {placeholders}. */
 export const loc = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
-/** Las "label" son claves de idioma (lang/*.json); se localizan al usarlas. */
+/** Labels are lang keys, localized when used. */
 export const ARMORS = {
   none:    { label: "SOTU.Armor.none",    ac: 9, mv: 12 },
   leather: { label: "SOTU.Armor.leather", ac: 7, mv: 9 },
@@ -19,7 +19,7 @@ export const WEAPONS = {
   twohanded: { label: "SOTU.WeaponCategory.twohanded", die: "1d10" }
 };
 
-/** Solo descriptivas: la raza no tiene efecto en las reglas. */
+/** Descriptive only: race has no effect on the rules. */
 export const RACES = {
   human:  "SOTU.Race.human",
   dwarf:  "SOTU.Race.dwarf",
@@ -27,6 +27,6 @@ export const RACES = {
   elf:    "SOTU.Race.elf"
 };
 
-/** { clave: texto localizado } para usar en <select>. */
+/** { key: localized text } for <select>. */
 export const localized = (table, fn = v => v) =>
   Object.fromEntries(Object.entries(table).map(([k, v]) => [k, fn(v)]));

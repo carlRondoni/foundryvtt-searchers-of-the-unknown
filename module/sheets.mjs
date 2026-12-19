@@ -5,7 +5,6 @@ const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
 const TPL = `systems/${SYSTEM_ID}/templates`;
 
 export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
-  /** Pestaña activa; se conserva entre re-renderizados. */
   #tab = "sheet";
 
   static DEFAULT_OPTIONS = {
@@ -41,7 +40,7 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const actor = this.document;
     const isCharacter = actor.type === "character";
     const weapons = actor.itemTypes.weapon;
-    // Equipo inicial: tres armas, o dos armas y un escudo (solo informativo)
+    // Starting gear: three weapons, or two and a shield (informational only)
     const weaponMax = actor.system.shield ? 2 : 3;
     const ac = loc("SOTU.Sheet.AC");
     const mv = loc("SOTU.Sheet.MV");
@@ -53,7 +52,7 @@ export class SotuActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       wounded: actor.wounded,
       isGM: game.user.isGM,
       captured: actor.captured,
-      // Estados de PG en la ficha: PJ inconsciente (≤ 0) y herido (< 0); monstruo muerto (≤ 0)
+      // HP states on the sheet: unconscious PC (<= 0), wounded (< 0), dead monster (<= 0)
       hpAlert: [
         actor.knockedOut && loc("SOTU.Sheet.Unconscious"),
         actor.wounded && loc("SOTU.Sheet.Wounded"),

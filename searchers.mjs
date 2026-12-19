@@ -4,7 +4,7 @@ import { SotuActorSheet, SotuItemSheet } from "./module/sheets.mjs";
 import { SYSTEM_ID, loc } from "./module/config.mjs";
 import { esc, whisperGM, applyButton, captureButton } from "./module/chat.mjs";
 
-/** Combate: un PJ prisionero no tira iniciativa (ni solo ni con "tirar todos"). */
+/** A captured PC does not roll initiative (alone or with roll-all). */
 class SotuCombat extends Combat {
   async rollInitiative(ids, options) {
     const list = typeof ids === "string" ? [ids] : ids;
@@ -25,10 +25,10 @@ Hooks.once("init", () => {
   CONFIG.Actor.dataModels = { character: CharacterData, monster: MonsterData };
   CONFIG.Item.dataModels = { weapon: WeaponData, scroll: ScrollData };
 
-  // Estado propio del PJ prisionero (el nombre es una clave de idioma: Foundry la traduce al mostrarla)
+  // The name is a lang key: Foundry localizes it when showing it
   CONFIG.statusEffects.push({ id: "captured", name: "SOTU.Status.Captured", img: "icons/svg/net.svg" });
 
-  // Iniciativa: 1d10 + CA. "decimals" solo indica los decimales que se muestran.
+  // "decimals" only sets the displayed decimals
   CONFIG.Combat.initiative = { formula: "1d10 + @ac", decimals: 2 };
 
   const { DocumentSheetConfig } = foundry.applications.apps;
@@ -40,11 +40,8 @@ Hooks.once("init", () => {
   });
 });
 
-/* -------------------------------------------- */
-/*  Combate                                     */
-/* -------------------------------------------- */
 
-// Iniciativa por ataque: quien tiene varios #AT entra en el combate una vez por ataque
+// Initiative per attack: one combatant per #AT
 Hooks.on("createCombatant", (combatant, options, userId) => {
   if (userId !== game.user.id || options.sotuExtra) return;
   const actor = combatant.actor;
@@ -57,12 +54,12 @@ Hooks.on("createCombatant", (combatant, options, userId) => {
   }));
   (async () => {
     if (extra.length) await combatant.parent.createEmbeddedDocuments("Combatant", extra, { sotuExtra: true });
-    // Un PJ que entra ya inconsciente o preso queda derrotado en todas sus entradas
+    // A PC joining already unconscious or captured is defeated in all its entries
     if (actor?.type === "character") await actor.syncDowned();
   })();
 });
 
-// La ficha bloquea nivel y #AT mientras el actor está en combate: se redibuja al entrar o salir
+// The sheet locks level and #AT while in combat: redraw on enter/leave
 const refreshSheets = combatant => {
   const actor = combatant.actor;
   if (actor) Object.values(actor.apps ?? {}).forEach(app => app.render());
@@ -71,7 +68,6 @@ Hooks.on("createCombatant", refreshSheets);
 Hooks.on("deleteCombatant", refreshSheets);
 Hooks.on("deleteCombat", combat => combat.combatants.forEach(refreshSheets));
 
-// Línea de resumen (CA · DG · #AT · D) bajo el nombre de cada combatiente
 Hooks.on("renderCombatTracker", (app, html) => {
   const combat = app.viewed;
   if (!combat) return;
@@ -86,27 +82,25 @@ Hooks.on("renderCombatTracker", (app, html) => {
   });
 });
 
-// La línea depende de la armadura, el nivel y las armas: redibuja el tracker si cambian
+// The line depends on armor, level and weapons: redraw the tracker on change
 const refreshTracker = actor => {
   if (actor && ui.combat?.viewed?.getCombatantsByActor(actor).length) ui.combat.render();
 };
 Hooks.on("updateActor", actor => refreshTracker(actor));
 for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, item => refreshTracker(item.parent));
 
-// Fin del combate: resumen privado para el DJ con los PX y el descanso del grupo
 Hooks.on("deleteCombat", (combat, options, userId) => {
   if (userId === game.user.id && game.user.isGM) combatEndSummary(combat);
 });
 
 async function combatEndSummary(combat) {
-  // Personajes: un actor puede tener varias entradas (iniciativa por ataque), se agrupan por actor
+  // A PC may have several entries (initiative per attack): group by actor
   const all = [...new Map(combat.combatants
     .filter(c => c.actor?.type === "character").map(c => [c.actor.uuid, c.actor])).values()];
-  // Los prisioneros no cuentan para el reparto de PX ni el descanso
+  // Captured PCs do not count for XP or rest
   const pcs = all.filter(a => !a.captured);
 
-  // Monstruos derrotados: los anotados al caer (con sus PX, por si se borró el token) más los que
-  // siguen en el combate. Cada token cuenta aparte; las entradas extra comparten tokenId.
+  // Defeated monsters: those noted when they fell (XP kept if the token is deleted) plus those still in combat; extra entries share tokenId
   const beaten = new Map(Object.entries(combat.getFlag(SYSTEM_ID, "beaten") ?? {}));
   for (const c of combat.combatants) {
     const actor = c.actor;
@@ -117,13 +111,12 @@ async function combatEndSummary(combat) {
   const xp = list.reduce((sum, m) => sum + m.xp, 0);
 
   let content = `${loc("SOTU.Chat.CombatEnd")}<br>`;
-  // TPK: sin personajes en el combate o todos a 0 PG o menos. Sin botones.
+  // TPK: no PCs in combat, or all at 0 HP or less; no buttons
   const tpk = !pcs.length || pcs.every(a => a.knockedOut);
   if (tpk) content += `${loc("SOTU.Chat.CombatTPK")}<br>`;
   content += list.length
     ? loc("SOTU.Chat.CombatDefeated", { list: list.map(m => esc(m.name)).join(", "), xp })
     : loc("SOTU.Chat.CombatNoDefeated");
-  // Un botón para capturar a cada PJ inconsciente (también en el TPK)
   const downed = pcs.filter(a => a.knockedOut);
   if (downed.length) content += `<br>${downed.map(captureButton).join("<br>")}`;
   if (tpk) return void await whisperGM(content);
@@ -140,25 +133,14 @@ async function combatEndSummary(combat) {
   await whisperGM(content);
 }
 
-/** Actores a partir de la lista de uuid de un botón. */
 const actorsOf = async btn => (await Promise.all(btn.dataset.pcs.split(",").map(uuid => fromUuid(uuid)))).filter(a => a);
 
-/** Igual, pero sin los prisioneros de ahora (se pudo capturar después de terminar el combate). */
+/** Same, minus current captives (one may be captured after the combat ended). */
 const freePcsOf = async btn => (await actorsOf(btn)).filter(a => !a.captured);
 
-/* -------------------------------------------- */
-/*  Botones de los mensajes de chat             */
-/* -------------------------------------------- */
 
-/**
- * Prepara un botón que solo se usa una vez. Si ya está usado lo desactiva con el texto indicado.
- * Al pulsarlo reclama el uso ANTES de actuar (así dos pulsaciones casi simultáneas no ejecutan la
- * acción dos veces) y lo deshace si la acción falla o devuelve false.
- * - `canUse`: comprobación previa (async); si devuelve false no se reclama nada.
- * - `actorUuid`: el uso se guarda en el mensaje; si quien pulsa no puede editarlo (es dueño del
- *   actor pero no autor), se guarda en un flag del actor (`spent.<id del mensaje>`), que sí puede editar.
- */
-/** Botones de un solo uso en curso (clave mensaje:flag). */
+// One-use button: claims the use BEFORE acting (so double clicks cannot run it twice) and undoes it if the action fails
+// One-use buttons in flight (message:flag)
 const ONCE_LOCKS = new Set();
 
 function onceButton(message, btn, flag, doneText, action, { gmOnly = false, canUse, actorUuid } = {}) {
@@ -183,8 +165,7 @@ function onceButton(message, btn, flag, doneText, action, { gmOnly = false, canU
     return actor.update({ [path]: on ? true : new foundry.data.operators.ForcedDeletion() });
   };
 
-  // Cerrojo síncrono compartido por todas las copias del botón (notificación, barra lateral...):
-  // el flag solo cambia tras un await, así que dos pulsaciones en el mismo tick lo verían libre.
+  // Sync lock shared by all copies of the button: the flag only changes after an await
   const lockKey = `${message.id}:${flag}`;
   btn.addEventListener("click", async () => {
     if (spent()) return markDone();
@@ -215,13 +196,13 @@ function onceButton(message, btn, flag, doneText, action, { gmOnly = false, canU
 }
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
-  // Daño: solo el dueño del atacante, y una sola vez. Si el actor ya no existe, nadie.
+  // Damage: only the attacker's owner, once
   html.querySelectorAll("[data-sotu-damage]").forEach(btn => {
     const { targetUuid, targetName, actorUuid } = btn.dataset;
     let actor;
     onceButton(message, btn, "damageRolled", "SOTU.Chat.DamageRolled", async () => {
       const roll = await new Roll(btn.dataset.sotuDamage).evaluate();
-      // Los ataques de antes de la 0.8.0 no guardan el objetivo: sin botón Aplicar
+      // Attacks from before 0.8.0 have no target: no Apply button
       const flavor = targetUuid
         ? `${loc("SOTU.Chat.DamageTo", { name: esc(targetName) })}<br>${applyButton(roll.total, targetUuid, targetName, actorUuid)}`
         : loc("SOTU.Chat.DamageFlavor");
@@ -241,7 +222,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     });
   });
 
-  // Aplicar el daño: solo el DJ, una vez. Pasa el atacante para el ataque extra al matar.
+  // Apply damage: GM only, once; passes the attacker for the extra attack on a kill
   html.querySelectorAll("[data-sotu-apply]").forEach(btn => {
     onceButton(message, btn, "applied", "SOTU.Chat.DamageApplied", async () => {
       const target = await fromUuid(btn.dataset.targetUuid);
@@ -253,7 +234,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     }, { gmOnly: true });
   });
 
-  // Primera baja: moral de un monstruo (un botón por token), solo el DJ y una vez
+  // First casualty: monster morale (one button per token), GM only, once
   html.querySelectorAll("[data-sotu-morale]").forEach(btn => {
     let actor, token;
     onceButton(message, btn, `moraleRolled-${btn.dataset.tokenId}`, "SOTU.Chat.MoraleRolled", () => actor.morale(), {
@@ -268,7 +249,6 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     });
   });
 
-  // Fin del combate: capturar a un PJ inconsciente (solo el DJ, una vez por personaje)
   html.querySelectorAll("[data-sotu-capture]").forEach(btn => {
     onceButton(message, btn, `captureDone-${btn.dataset.actorId}`, "SOTU.Chat.CaptureDone", async () => {
       const actor = await fromUuid(btn.dataset.actorUuid);
@@ -277,11 +257,10 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     }, { gmOnly: true });
   });
 
-  // Fin del combate: repartir PX
   html.querySelectorAll("[data-sotu-xp]").forEach(btn => {
     let pcs = [];
     onceButton(message, btn, "xpGiven", "SOTU.Chat.XPGiven", async () => {
-      // Reparto a partes iguales entre los que no son prisioneros en este momento
+      // Split equally among the non-captives at this moment
       const xp = Math.floor(Number(btn.dataset.total) / pcs.length);
       for (const actor of pcs) await actor.update({ "system.xp": actor.system.xp + xp });
     }, {
@@ -295,7 +274,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
     });
   });
 
-  // Fin del combate: descanso del grupo (los heridos necesitan descanso largo)
+  // Party rest (wounded need a long rest)
   html.querySelectorAll("[data-sotu-rest]").forEach(btn => {
     let pcs = [];
     onceButton(message, btn, "restDone", "SOTU.Chat.Done", async () => {

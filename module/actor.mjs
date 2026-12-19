@@ -3,54 +3,44 @@ import { esc, whisperGM, moraleButton } from "./chat.mjs";
 
 export class SotuActor extends Actor {
 
-  /** Datos para fórmulas: la iniciativa usa @ac */
+  /** Roll data: initiative uses @ac. */
   getRollData() {
     const s = this.system;
     return { ac: s.ac ?? 0, mv: s.mv ?? 0, hd: s.hd ?? 1, level: s.hd ?? 1 };
   }
 
-  /** Herido: PJ por debajo de 0 PG. No se recupera con un descanso normal. */
+  /** Wounded: PC below 0 HP; a normal rest does not heal it. */
   get wounded() {
     return this.type === "character" && this.system.hp.max > 0 && this.system.hp.value < 0;
   }
 
-  /**
-   * Inconsciente: PJ a 0 PG o menos (el PDF: "PC's are knocked out"). Un PJ sin PG tirados
-   * (máximo 0) se considera en pie hasta que los tenga.
-   */
+  /** Unconscious: PC at 0 HP or less; a PC with no HP rolled yet (max 0) counts as standing. */
   get knockedOut() {
     return this.type === "character" && this.system.hp.max > 0 && this.system.hp.value <= 0;
   }
 
-  /** Monstruo en retirada: marcado como derrotado en algún combate (moral fallida) aunque tenga PG. */
+  /** Retreating monster: defeated in some combat (failed morale) despite having HP. */
   get retreated() {
     return this.type === "monster" && game.combats.some(c => c.getCombatantsByActor(this).some(e => e.defeated));
   }
 
-  /** Muerto: monstruo a 0 PG o menos. */
   get dead() {
     return this.type === "monster" && this.system.hp.value <= 0;
   }
 
-  /** Prisionero: PJ capturado por los monstruos; el DJ lo marca y lo libera. */
   get captured() {
     return this.type === "character" && this.system.captured;
   }
 
-  /** Fuera de combate: ni puede actuar ni se le puede atacar. */
   get outOfCombat() {
     return this.knockedOut || this.dead || this.captured;
   }
 
-  /**
-   * En combate: tiene algún combatiente en algún combate (activo o no). Con un token no enlazado cuenta solo
-   * el combatiente de ese token (lo resuelve getCombatantsByActor).
-   */
+  /** In combat: has a combatant in any combat; an unlinked token counts only its own (getCombatantsByActor). */
   get inCombat() {
     return game.combats.some(c => c.getCombatantsByActor(this).length);
   }
 
-  /** Línea de resumen para el Combat Tracker, al estilo del PDF (solo lo que se usa en combate). */
   get combatSummary() {
     const s = this.system;
     const damage = this.type === "character"
@@ -63,14 +53,11 @@ export class SotuActor extends Actor {
     return ChatMessage.getSpeaker({ actor: this });
   }
 
-  /* -------------------------------------------- */
-  /*  Consecuencias de los cambios de PG          */
-  /* -------------------------------------------- */
 
-  /** Guarda los PG anteriores para saber, en _onUpdate, si ha caído o se ha recuperado. */
+  /** Stores the previous HP so _onUpdate knows if it fell or recovered. */
   async _preUpdate(changes, options, user) {
     if ((await super._preUpdate(changes, options, user)) === false) return false;
-    // Red de seguridad: en combate no cambia el número de ataques (nivel del PJ, #AT del monstruo); el resto sí
+    // Safety net: the number of attacks cannot change in combat
     const locked = this.type === "character" ? "system.level" : "system.attacks";
     if (foundry.utils.hasProperty(changes, locked) && this.inCombat) {
       const value = foundry.utils.getProperty(changes, locked);
@@ -79,7 +66,7 @@ export class SotuActor extends Actor {
         ui.notifications.warn(loc("SOTU.Notify.InCombat", { name: this.name }));
       }
     }
-    // Si cambia la fórmula de PG de un monstruo, vuelve a poder tirarse
+    // A changed monster HP formula can be rolled again
     if (this.type === "monster" && foundry.utils.hasProperty(changes, "system.hpFormula")
       && !foundry.utils.hasProperty(changes, "system.hpRolled")
       && changes.system.hpFormula !== this._source.system.hpFormula) {
@@ -90,7 +77,7 @@ export class SotuActor extends Actor {
 
   _onUpdate(changed, options, userId) {
     super._onUpdate(changed, options, userId);
-    // Solo el cliente que hizo el cambio, para no repetirlo en cada jugador conectado
+    // Only the client that made the change, so it is not repeated per connected player
     if (userId !== game.user.id) return;
     if (this.type === "character" && changed.system?.captured !== undefined) this.#capturedChanged();
     if (changed.system?.hp === undefined) return;
@@ -102,12 +89,11 @@ export class SotuActor extends Actor {
       if (typeof oldHP === "number" && oldHP > 0 && this.knockedOut) this.#firstDeath();
       return;
     }
-    // El estado de derrota marca también al combatiente como derrotado en el Combat Tracker
+    // The defeated status also marks the combatant as defeated in the tracker
     this.toggleStatusEffect(CONFIG.specialStatusEffects.DEFEATED, { active: this.dead, overlay: true });
     if (typeof oldHP === "number") this.#monsterHPChanged(oldHP, options.sotuAttacker);
   }
 
-  /** Monstruo: ataque extra y PX al matarlo; al recuperarse, quita las marcas de derrota. */
   async #monsterHPChanged(oldHP, attackerUuid) {
     const { value } = this.system.hp;
 
@@ -128,26 +114,21 @@ export class SotuActor extends Actor {
     if (value > 0 && value < oldHP) await this.#halfHP(oldHP);
   }
 
-  /** Prisionero: estado en el token, entradas derrotadas en el tracker y, al capturarlo, aviso privado. */
   async #capturedChanged() {
     await this.toggleStatusEffect("captured", { active: this.captured });
     await this.#syncDowned();
     if (!this.captured) return;
-    // Aviso al DJ y a los jugadores dueños del personaje; los demás no lo ven
+    // Notify the GM and the character's owners only
     const whisper = game.users.filter(u => this.testUserPermission(u, "OWNER")).map(u => u.id);
     await ChatMessage.create({ speaker: this.speaker, whisper, content: loc("SOTU.Chat.Captured", { name: esc(this.name) }) });
   }
 
-  /** Captura o libera al PJ (solo el DJ). */
   setCaptured(on) {
     if (!game.user.isGM || this.type !== "character" || this.captured === on) return;
     return this.update({ "system.captured": on });
   }
 
-  /**
-   * PJ inconsciente o prisionero: marca como derrotadas (sin calavera) todas sus entradas en los combates donde
-   * está, y las desmarca al curarlo. Solo el DJ; no toca a los monstruos.
-   */
+  /** Fallen PC (unconscious or captive): marks its entries defeated (no skull) in its combats, unmarks on heal; GM only. */
   async #syncDowned() {
     if (!game.user.isGM) return;
     const down = this.knockedOut || this.captured;
@@ -157,16 +138,13 @@ export class SotuActor extends Actor {
     }
   }
 
-  /** Marca como derrotadas las entradas del PJ caído (inconsciente o preso); la usa el hook al añadirlo al combate. */
   syncDowned() { return this.#syncDowned(); }
 
-  /** Combates que contienen a este actor (el activo primero). */
   #combats() {
     return game.combats.filter(c => c.getCombatantsByActor(this).length)
       .sort((a, b) => (b === game.combat) - (a === game.combat));
   }
 
-  /** Primera baja del combate (de un PJ o de un monstruo): aviso privado de moral, una vez por combate. */
   async #firstDeath() {
     const combat = this.#combats()[0];
     if (!game.user.isGM || !combat || combat.getFlag(SYSTEM_ID, "firstDeath")) return;
@@ -174,7 +152,7 @@ export class SotuActor extends Actor {
     await whisperGM(loc("SOTU.Chat.MoraleFirstDeath") + this.#moraleButtons(combat));
   }
 
-  /** Un botón de moral por token de monstruo vivo y no en retirada (las entradas extra de iniciativa comparten tokenId). */
+  /** One morale button per live, non-retreating monster token (extra initiative entries share tokenId). */
   #moraleButtons(combat, onlyTokenIds = null) {
     const seen = new Set();
     let html = "";
@@ -189,10 +167,7 @@ export class SotuActor extends Actor {
     return html;
   }
 
-  /**
-   * Mitad de efectivos: al caer (muerto o en retirada) al menos la mitad de los monstruos del combate,
-   * aviso privado de moral, una vez por combate. Solo si queda algún monstruo con botón.
-   */
+  /** Half the monsters fallen (dead or retreating): private morale prompt, once per combat. */
   async #halfForces() {
     const combat = this.#combats()[0];
     if (!game.user.isGM || !combat || combat.getFlag(SYSTEM_ID, "halfForces")) return;
@@ -209,7 +184,6 @@ export class SotuActor extends Actor {
     await whisperGM(loc("SOTU.Chat.MoraleHalfForces") + buttons);
   }
 
-  /** Mitad de PG: un monstruo baja a la mitad de su máximo o menos (sin morir); aviso una vez por token. */
   async #halfHP(oldHP) {
     const { value, max } = this.system.hp;
     if (!game.user.isGM || max <= 0 || value <= 0 || value > max / 2 || oldHP <= max / 2) return;
@@ -223,11 +197,7 @@ export class SotuActor extends Actor {
     await whisperGM(loc("SOTU.Chat.MoraleHalfHP", { name: esc(this.token?.name ?? this.name) }) + buttons);
   }
 
-  /**
-   * Anota (o quita) a este monstruo como derrotado en los combates donde está, con sus PX, para
-   * que el resumen del final no los pierda aunque se borre su token. Cada token cuenta aparte.
-   * Con `markDefeated` (moral fallida) marca además a sus combatientes como derrotados; al quitarlo limpia siempre esa marca (también la de moral).
-   */
+  /** Notes a monster as defeated in its combats, with its XP, so the summary survives a deleted token; markDefeated also marks its combatants (failed morale) and removal always clears that mark. */
   async #syncBeaten(on, markDefeated = false) {
     if (!game.user.isGM) return;
     for (const combat of this.#combats()) {
@@ -239,17 +209,14 @@ export class SotuActor extends Actor {
         else update[`${key}.${id}`] = new foundry.data.operators.ForcedDeletion();
       }
       await combat.update(update);
-      // Marcar como derrotados solo por moral (la muerte ya pone la calavera); al quitar, siempre
+      // Mark as defeated only for morale (death already sets the skull); on removal, always
       const toggle = on && !markDefeated ? [] : entries.filter(c => c.defeated !== on);
       if (toggle.length) await combat.updateEmbeddedDocuments("Combatant", toggle.map(c => ({ _id: c.id, defeated: on })));
     }
   }
 
-  /* -------------------------------------------- */
-  /*  Tiradas                                     */
-  /* -------------------------------------------- */
 
-  /** Tirada de d20 "por debajo": éxito si el resultado es <= objetivo. */
+  /** Roll-under d20: success if result <= target. */
   async rollUnder(label, target, formula = "1d20", strict = false) {
     const roll = await new Roll(formula).evaluate();
     const ok = strict ? roll.total < target : roll.total <= target;
@@ -260,34 +227,31 @@ export class SotuActor extends Actor {
     return ok;
   }
 
-  /** Sigilo y proezas: d20 <= CA + nivel. Si el DJ la considera fácil, 1d10. */
+  /** Stealth and stunts: d20 <= AC + level; 1d10 if the GM deems it easy. */
   stealth(easy = false) {
     if (!this.#notCaptured()) return;
     const label = loc(easy ? "SOTU.Chat.StealthEasy" : "SOTU.Chat.Stealth");
     return this.rollUnder(label, this.system.ac + this.system.hd, easy ? "1d10" : "1d20");
   }
 
-  /** Salvación: d20 < nivel + 4 (estricto) */
+  /** Save: d20 < level + 4 (strict). */
   save() {
     if (!this.#notCaptured()) return;
     return this.rollUnder(loc("SOTU.Chat.Save"), this.system.hd + 4, "1d20", true);
   }
 
-  /** ¿Puede actuar? Un PJ inconsciente o prisionero o un monstruo muerto, no. */
   #canAct() {
     if (!this.outOfCombat) return true;
     ui.notifications.warn(loc(this.captured ? "SOTU.Notify.Captured" : "SOTU.Notify.CannotAct", { name: this.name }));
     return false;
   }
 
-  /** Acciones que un PJ inconsciente sí puede hacer (descansar, tiradas) pero un prisionero no. */
   #notCaptured() {
     if (!this.captured) return true;
     ui.notifications.warn(loc("SOTU.Notify.Captured", { name: this.name }));
     return false;
   }
 
-  /** Objetivo del ataque: exactamente un token marcado (T), con CA y aún en pie. */
   #combatTarget() {
     const targets = game.user.targets;
     if (targets.size > 1) return void ui.notifications.warn(loc("SOTU.Notify.OneTarget"));
@@ -297,7 +261,6 @@ export class SotuActor extends Actor {
     return target;
   }
 
-  /** Ataque: d20 <= CA del objetivo + nivel. Sin impacto no hay botón de daño. */
   async attack(weapon = null) {
     if (!this.#canAct()) return;
     const target = this.#combatTarget();
@@ -314,7 +277,7 @@ export class SotuActor extends Actor {
     });
     let flavor = `<b>${label}</b> → ${esc(target.name)}<br>${result}`;
     if (hit) {
-      // El objetivo queda guardado en el botón, aunque luego se marque otro
+      // The target is stored in the button even if another one is targeted later
       flavor += `<br><button type="button" data-sotu-damage="${esc(damage)}" data-actor-uuid="${this.uuid}"`
         + ` data-target-uuid="${target.uuid}" data-target-name="${esc(target.name)}">`
         + `${loc("SOTU.Chat.DamageButton", { dice: esc(damage) })}</button>`;
@@ -322,14 +285,14 @@ export class SotuActor extends Actor {
     await roll.toMessage({ speaker: this.speaker, flavor });
   }
 
-  /** Peligros: 1d8 (mata a un hombre), 2d8 (caballo), 4d8 (ogro) */
+  /** Dangers: 1d8 (kills a man), 2d8 (horse), 4d8 (ogre). */
   async danger(formula) {
     if (!this.#notCaptured()) return;
     const roll = await new Roll(formula).evaluate();
     await roll.toMessage({ speaker: this.speaker, flavor: loc("SOTU.Chat.DangerFlavor", { formula }) });
   }
 
-  /** Pergamino: un solo uso, si el nivel del conjuro es <= nivel del PJ. Su efecto se resuelve a mano. */
+  /** Scroll: single use, if the spell level <= PC level; its effect is resolved by hand. */
   async useScroll(item) {
     if (!this.#canAct()) return;
     const { level, description } = item.system;
@@ -342,15 +305,14 @@ export class SotuActor extends Actor {
     return item.delete();
   }
 
-  /** Moral del monstruo: 1d10 > DG => se retira o se rinde, y queda derrotado en el combate. */
+  /** Morale: 1d10 > HD means retreat or surrender, and defeated in combat. */
   async morale() {
     const hd = this.system.hd;
     const roll = await new Roll("1d10").evaluate();
     const fails = roll.total > hd;
     let flavor = loc("SOTU.Chat.MoraleFlavor", { hd, result: loc(fails ? "SOTU.Chat.MoraleRetreat" : "SOTU.Chat.MoraleFight") });
 
-    // Todas sus entradas, en el combate que lo contiene (también las extra de la iniciativa por
-    // ataque), sin calavera: no ha muerto
+    // All its entries (including extra initiative ones), no skull: it has not died
     const retreats = fails && game.user.isGM && this.#combats().length;
     if (retreats) {
       await this.#syncBeaten(true, true);
@@ -360,25 +322,20 @@ export class SotuActor extends Actor {
     if (retreats) await this.#halfForces();
   }
 
-  /* -------------------------------------------- */
-  /*  Descanso y niveles                          */
-  /* -------------------------------------------- */
 
-  /** Descanso: todos los PG se restauran al máximo, salvo si el PJ está por debajo de 0 PG. */
   rest() {
     if (!this.#notCaptured()) return;
     if (this.wounded) return ui.notifications.warn(loc("SOTU.Notify.Wounded"));
     return this.update({ "system.hp.value": this.system.hp.max });
   }
 
-  /** Descanso largo: el DJ decide cuándo ha pasado; recupera todos los PG de un PJ herido. */
   async longRest() {
     if (!this.wounded || !this.#notCaptured()) return;
     await ChatMessage.create({ speaker: this.speaker, content: loc("SOTU.Chat.LongRest", { name: this.name }) });
     return this.update({ "system.hp.value": this.system.hp.max });
   }
 
-  /** PG: nivel d8, quedándose con el mejor entre el nuevo total y el anterior. */
+  /** HP: level d8, keeping the better of the new total and the old one. */
   async rollHP() {
     if (this.type === "monster") return this.#rollMonsterHP();
     if (!this.#notCaptured()) return;
@@ -399,7 +356,6 @@ export class SotuActor extends Actor {
     });
   }
 
-  /** Monstruo: tira su fórmula de PG una vez; PG actuales y máximos pasan a ser el total. */
   async #rollMonsterHP() {
     const s = this.system;
     const formula = s.hpFormula.trim();
@@ -414,7 +370,6 @@ export class SotuActor extends Actor {
     await this.update({ "system.hp.max": total, "system.hp.value": total, "system.hpRolled": true });
   }
 
-  /** Subir de nivel: +1 nivel y reactiva la tirada de PG. */
   async levelUp() {
     if (!this.#notCaptured()) return;
     if (this.inCombat) return ui.notifications.warn(loc("SOTU.Notify.InCombat", { name: this.name }));

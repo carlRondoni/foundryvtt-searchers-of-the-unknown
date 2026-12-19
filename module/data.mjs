@@ -5,18 +5,17 @@ const { TypeDataModel } = foundry.abstract;
 
 const int = (initial, min = 0) => new NumberField({ required: true, integer: true, min, initial });
 
-/** Personaje jugador: CA y MV se derivan de armadura + escudo. */
 export class CharacterData extends TypeDataModel {
   static defineSchema() {
     return {
       level: int(1, 1),
       xp: int(0),
       hp: new SchemaField({
-        value: new NumberField({ required: true, integer: true, initial: 0 }), // puede ser <= 0
-        max: int(0) // se fija con la primera tirada de 1d8
+        value: new NumberField({ required: true, integer: true, initial: 0 }), // can be <= 0
+        max: int(0) // set by the first 1d8 roll
       }),
       hpRolled: new BooleanField({ initial: false }),
-      captured: new BooleanField({ initial: false }), // prisionero: inutilizado hasta que el DJ lo libere
+      captured: new BooleanField({ initial: false }), // captive: disabled until the GM frees them
       armor: new StringField({ required: true, initial: "none", choices: Object.keys(ARMORS) }),
       shield: new BooleanField({ initial: false }),
       race: new StringField({ required: true, initial: "human", choices: Object.keys(RACES) }),
@@ -28,7 +27,7 @@ export class CharacterData extends TypeDataModel {
     const legacy = { halfling: "hobbit", darkelf: "elf", halfelf: "elf", halforc: "human" };
     if (source.race in legacy) source.race = legacy[source.race];
     else if (source.race && !(source.race in RACES)) source.race = "human";
-    // Ya no existe el nivel 0. Sus PG se conservan como total anterior para la tirada de 1d8.
+    // Level 0 no longer exists: its HP are kept as the previous total for the 1d8 roll
     if (source.level === 0) source.level = 1;
     return super.migrateData(source);
   }
@@ -44,7 +43,6 @@ export class CharacterData extends TypeDataModel {
   }
 }
 
-/** Monstruo / PNJ: (CA, MV, DG, PG, #AT, D) tal cual en el módulo. */
 export class MonsterData extends TypeDataModel {
   static defineSchema() {
     return {
@@ -57,7 +55,7 @@ export class MonsterData extends TypeDataModel {
       }),
       attacks: int(1, 1),
       damage: new StringField({ required: true, initial: "1d6" }),
-      hpFormula: new StringField({ required: true, initial: "" }), // fórmula de PG (ej. 4d8+4), se tira a mano
+      hpFormula: new StringField({ required: true, initial: "" }), // HP formula (e.g. 4d8+4), rolled by hand
       hpRolled: new BooleanField({ initial: false }),
       biography: new StringField({ initial: "" })
     };
@@ -73,7 +71,7 @@ export class WeaponData extends TypeDataModel {
   static defineSchema() {
     return {
       category: new StringField({ required: true, initial: "melee", choices: Object.keys(WEAPONS) }),
-      damageFormula: new StringField({ required: true, initial: "" }), // solo armas de monstruo; vacío = el de la categoría
+      damageFormula: new StringField({ required: true, initial: "" }), // monster weapons only; empty = the category's
       description: new StringField({ initial: "" })
     };
   }
@@ -86,7 +84,6 @@ export class WeaponData extends TypeDataModel {
   }
 }
 
-/** Pergamino: un solo uso; el nivel del conjuro debe ser <= nivel del PJ. Su efecto se resuelve a mano. */
 export class ScrollData extends TypeDataModel {
   static defineSchema() {
     return {
