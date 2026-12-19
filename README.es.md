@@ -56,6 +56,26 @@ Se declaran como recomendados en el manifiesto; el sistema funciona sin ellos.
 
 > La carpeta del sistema debe llamarse **`searchers-of-the-unknown`** (el `id` del sistema), aunque el repositorio se llame distinto.
 
+## Estructura del proyecto
+
+```
+searchers-of-the-unknown/
+├── system.json          manifiesto
+├── searchers.mjs        punto de entrada (registro, hooks)
+├── lang/                en.json, es.json
+├── module/
+│   ├── config.mjs       armaduras, armas, razas
+│   ├── data.mjs         modelos de datos (personaje, monstruo, arma, pergamino)
+│   ├── actor.mjs        tiradas y reglas
+│   ├── chat.mjs         mensajes y botones del chat
+│   └── sheets.mjs       fichas de actor y de objeto
+├── templates/           plantillas Handlebars
+├── packs/               compendio de monstruos de ejemplo (+ _source/ JSON)
+├── scripts/             check.mjs (comprobaciones), build-packs.mjs
+├── docs/                resumen de reglas, notas de combate, registro de tareas
+└── styles/              CSS
+```
+
 ## Créditos y licencias
 
 - **Searchers of the Unknown** es obra de Nicolas Dessaux. Este proyecto es un trabajo de aficionado, sin ánimo de lucro y no afiliado a su autor. Este repositorio no incluye el texto del juego: para jugar necesitas el manual original.

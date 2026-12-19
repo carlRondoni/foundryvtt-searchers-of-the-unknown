@@ -65,11 +65,14 @@ searchers-of-the-unknown/
 ├── lang/                en.json, es.json
 ├── module/
 │   ├── config.mjs       armor, weapons, races
-│   ├── data.mjs         data models (character, monster, weapon)
+│   ├── data.mjs         data models (character, monster, weapon, scroll)
 │   ├── actor.mjs        rolls and rules
+│   ├── chat.mjs         chat messages and buttons
 │   └── sheets.mjs       actor and item sheets
 ├── templates/           Handlebars templates
 ├── packs/               example monsters compendium (+ _source/ JSON)
+├── scripts/             check.mjs (consistency checks), build-packs.mjs
+├── docs/                rules summary, combat notes, task log
 └── styles/              CSS
 ```
 
