@@ -43,22 +43,6 @@
       "scroll": {}
     }
   },
-  "packs": [
-    {
-      "name": "monsters",
-      "label": "SOTU.Pack.Monsters",
-      "path": "packs/monsters",
-      "type": "Actor",
-      "system": "searchers-of-the-unknown"
-    },
-    {
-      "name": "welcome",
-      "label": "SOTU.Pack.Welcome",
-      "path": "packs/welcome",
-      "type": "JournalEntry",
-      "system": "searchers-of-the-unknown"
-    }
-  ],
   "relationships": {
     "recommends": [
       {

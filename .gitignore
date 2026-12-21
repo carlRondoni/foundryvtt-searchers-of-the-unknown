@@ -1,6 +1,2 @@
 dist/
 .playwright-mcp/
-# LevelDB reescribe estos ficheros cada vez que Foundry abre el compendio
-packs/**/LOCK
-packs/**/LOG
-packs/**/LOG.old

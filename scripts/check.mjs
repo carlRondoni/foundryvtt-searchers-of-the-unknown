@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,48 +57,6 @@ if (manifest) {
   }
   if (!manifest.languages?.every(l => files.includes(l.path))) fail("system.json: hay idiomas con archivo inexistente");
   for (const m of manifest.esmodules ?? []) if (!files.includes(m)) fail(`esmodule inexistente: ${m}`);
-}
-
-{
-  const dir = "packs/_source/monsters";
-  const srcs = files.filter(f => f.startsWith(dir + "/") && f.endsWith(".json"));
-  const docs = srcs.filter(f => !f.split("/").pop().startsWith("_"));
-  if (docs.length !== 30) fail(`${dir}: se esperaban 30 criaturas y hay ${docs.length}`);
-  const ids = new Set();
-  for (const f of docs) {
-    let d;
-    try { d = JSON.parse(read(f)); } catch (e) { fail(`${f} inválido: ${e.message}`); continue; }
-    const s = d.system ?? {};
-    if (!/^[A-Za-z0-9]{16}$/.test(d._id ?? "")) fail(`${f}: _id no válido`);
-    if (ids.has(d._id)) fail(`${f}: _id repetido`);
-    ids.add(d._id);
-    if (d.type !== "monster" || !d.name) fail(`${f}: falta name o type monster`);
-    for (const k of ["ac", "mv", "hd", "attacks"]) if (!Number.isInteger(s[k])) fail(`${f}: system.${k} no es entero`);
-    for (const k of ["damage", "hpFormula"]) if (!s[k]) fail(`${f}: falta system.${k}`);
-    if (!Number.isInteger(s.hp?.value) || s.hp.value !== s.hp.max) fail(`${f}: system.hp inválido`);
-    if (s.hpRolled !== false) fail(`${f}: hpRolled debe ser false`);
-    const w = d.items ?? [];
-    if (w.length !== s.attacks || !w.every(i => i.type === "weapon" && i._id && i.name && i.system?.damageFormula))
-      fail(`${f}: debe tener un arma con damageFormula por ataque (${s.attacks})`);
-  }
-  if (manifest?.packs?.some(p => !files.includes(`packs/_source/${p.name}/_folder.json`) && p.name === "monsters")) fail(`${dir}/_folder.json no existe`);
-  if (manifest?.packs?.some(p => !existsSync(join(ROOT, p.path)))) fail("Falta la carpeta del compendio: ejecuta node scripts/build-packs.mjs");
-}
-
-{
-  // Welcome journal: one text page per language
-  const f = "packs/_source/welcome/welcome.json";
-  if (!files.includes(f)) fail(`${f} no existe`);
-  else {
-    try {
-      const d = JSON.parse(read(f));
-      for (const name of ["Español", "English"]) {
-        const page = (d.pages ?? []).find(p => p.name === name);
-        if (!page || page.type !== "text" || !page.text?.content?.trim()) fail(`${f}: falta la página «${name}»`);
-      }
-      if (!/^[A-Za-z0-9]{16}$/.test(d._id ?? "") || (d.pages ?? []).some(p => !/^[A-Za-z0-9]{16}$/.test(p._id ?? ""))) fail(`${f}: _id no válido`);
-    } catch (e) { fail(`${f} inválido: ${e.message}`); }
-  }
 }
 
 if (errors.length) {

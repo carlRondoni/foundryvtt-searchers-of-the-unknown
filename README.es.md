@@ -18,8 +18,7 @@ La interfaz es **bilingüe (español / inglés)** y sigue el idioma de Foundry d
 - Tiradas integradas: **ataque** (d20 ≤ CA del objetivo + nivel; primero marca un token con **T**, que sustituye al objetivo anterior, o con la herramienta de diana), **sigilo y proezas** (con versión **fácil** de 1d10), **salvación** (d20 menor que nivel + 4), **peligros** (1d8 / 2d8 / 4d8) y **moral** de monstruos.
 - **Descansar** restaura todos los PG. Un personaje por debajo de 0 PG necesita un **descanso largo**, y se marca como herido en la ficha y en el token (*Sangrando*).
 - **Combate**: el botón de daño solo aparece con un impacto, y el DJ lo aplica al objetivo desde el chat. Un personaje a 0 PG o menos queda **inconsciente**; un monstruo a 0 PG o menos, **muerto** (calavera y derrotado en el *Combat Tracker*). Al matar a un monstruo, el chat recuerda el ataque extra. El DJ recibe un aviso privado de moral con la primera baja de cada combate (con un botón de moral por monstruo vivo; también cuando cae la mitad de los monstruos y cuando un monstruo baja a la mitad de sus PG), y una moral fallida marca al monstruo como derrotado (y ya no se le puede atacar). El DJ puede hacer **prisionero** a un personaje (Capturar/Liberar en la ficha, o desde el resumen de fin de combate): no puede actuar y queda fuera del reparto de PX y del descanso del grupo.
-- **Bienvenida**: un diario *Bienvenido / Welcome* en el compendio del sistema y un cuadro para el DJ una sola vez tras cada actualización.
-- **Monstruos de ejemplo**: un compendio con 30 criaturas listas para usar (cifras, fórmula de PG, un arma por ataque y notas de sus habilidades en la biografía).
+- **Bienvenida**: una ventana para el DJ, una vez tras cada actualización (y desde Configurar ajustes), con una guía rápida para crear monstruos, las novedades y los créditos. El sistema no trae criaturas.
 - **Monstruos**: las armas de la ficha de un monstruo pueden tener su propio daño libre (ej. `1d6+1d6`), y la ficha guarda una fórmula de PG con un botón **Tirar PG** de una sola vez.
 - **Fin del combate**: un resumen privado para el DJ con los monstruos derrotados y botones para repartir los PX y para el descanso del grupo (sin botones y con una línea **TPK** si no queda ningún personaje en pie).
 - **PX que faltan para subir de nivel** junto al campo de PX de la ficha.
@@ -69,10 +68,10 @@ searchers-of-the-unknown/
 │   ├── data.mjs         modelos de datos (personaje, monstruo, arma, pergamino)
 │   ├── actor.mjs        tiradas y reglas
 │   ├── chat.mjs         mensajes y botones del chat
-│   └── sheets.mjs       fichas de actor y de objeto
+│   ├── sheets.mjs       fichas de actor y de objeto
+│   └── welcome.mjs      ventana de bienvenida
 ├── templates/           plantillas Handlebars
-├── packs/               compendio de monstruos de ejemplo (+ _source/ JSON)
-├── scripts/             check.mjs (comprobaciones), build-packs.mjs
+├── scripts/             check.mjs (comprobaciones)
 ├── docs/                resumen de reglas, notas de combate, registro de tareas
 └── styles/              CSS
 ```

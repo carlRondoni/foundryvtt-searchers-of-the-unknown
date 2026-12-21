@@ -10,7 +10,7 @@ if [ "$#" -gt 0 ]; then
 else
   VERSIONS=("$(jq -r .version system.json)")
 fi
-FILES=(system.json searchers.mjs lang module styles templates packs LICENSE)
+FILES=(system.json searchers.mjs lang module styles templates LICENSE)
 
 for V in "${VERSIONS[@]}"; do
   TAG="v$V"

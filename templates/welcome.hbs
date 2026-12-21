@@ -1,0 +1,21 @@
+<section class="sotu-welcome">
+  <p>{{localize 'SOTU.Welcome.Intro' version=version}}</p>
+
+  <h3>{{localize 'SOTU.Welcome.GMTitle'}}</h3>
+  <ol>
+    {{#each gmSteps}}<li>{{localize this}}</li>{{/each}}
+  </ol>
+  <p><em>{{localize 'SOTU.Welcome.GMNote'}}</em></p>
+
+  <h3>{{localize 'SOTU.Welcome.NewTitle'}}</h3>
+  <ul>
+    {{#each news}}<li>{{localize this}}</li>{{/each}}
+  </ul>
+
+  <h3>{{localize 'SOTU.Welcome.CreditsTitle'}}</h3>
+  <p>{{localize 'SOTU.Welcome.Credits'}}</p>
+
+  <footer>
+    <button type="button" data-action="close"><i class="fa-solid fa-xmark"></i> {{localize 'SOTU.Welcome.Close'}}</button>
+  </footer>
+</section>

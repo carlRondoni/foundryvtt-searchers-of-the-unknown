@@ -4,11 +4,10 @@
 
 Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen `0.MINOR.PATCH` (función nueva → minor, corrección → patch).
 
-## [0.8.0] - Combate, prisioneros y monstruos de ejemplo
+## [0.8.0] - Combate, prisioneros y bienvenida
 
 ### Añadido
-- **Bienvenida**: un diario *Bienvenido / Welcome* en un compendio propio (páginas en español e inglés: qué es el sistema, novedades y dónde encontrarlas, aviso de proyecto de aficionado) y un cuadro breve para el DJ la primera vez que entra tras actualizar a una versión nueva, con un botón que abre el diario. No vuelve a salir hasta que cambia la versión.
-- **Compendio de monstruos de ejemplo** (*Monstruos (ejemplos)*): 30 criaturas listas para usar (araña, dragones, orco, troll, vampiro, zombi...) como actores de tipo monstruo con nombre bilingüe («Orc / Orco»), CA, MV, DG, PG medios y fórmula de PG (para usar **Tirar PG**), un arma por ataque con su propio daño y una breve nota bilingüe de habilidades especiales en la biografía. Ábrelo desde la barra de Compendios, arrastra una criatura a la escena o usa *Importar todo el contenido* para crear la carpeta completa en tu mundo.
+- **Bienvenida**: una ventana para el DJ la primera vez que entra tras actualizar a una versión nueva, en el idioma de la interfaz (español o inglés): una guía rápida para crear monstruos a mano, las novedades de la versión con dónde encontrarlas y los créditos. No vuelve a salir hasta que cambia la versión y se puede reabrir desde *Configurar ajustes* (*Bienvenida*). El sistema no trae compendio ni criaturas.
 - **Aplicar daño**: la tirada de daño de un ataque muestra un botón **Aplicar N a <objetivo>** que lo resta de los PG del objetivo. Solo puede usarlo el DJ, y una vez.
 - **Personajes inconscientes**: un personaje a 0 PG o menos (una vez tirados sus PG) recibe el estado *Inconsciente* y "Inconsciente" en la ficha (y además *Sangrando* y "Herido" por debajo de 0).
 - **PJ inconscientes derrotados en el Combat Tracker**: mientras tiene 0 PG o menos, todas las entradas del personaje (también las extra por varios ataques) se marcan como derrotadas, sin calavera, en cada combate que las contenga; al curarlo a más de 0 PG se quita la marca. Aviso: Foundry solo salta el turno de los derrotados si está activado el ajuste del Combat Tracker de saltar derrotados; si no, la entrada solo aparece tachada.
@@ -30,7 +29,7 @@ Aquí se documentan los cambios importantes del proyecto. El formato sigue [Keep
 - Los botones del chat de un solo uso reclaman su uso antes de actuar, así que dos pulsaciones rápidas no repiten la acción.
 - **La salvación es estricta**: solo se supera con un d20 **menor que** nivel + 4 (igual falla), como dicen las reglas. Sigilo, proezas y ataque no cambian.
 - **Los pergaminos ya no tiran daño**: conservan nombre, nivel del conjuro y descripción, y su efecto se resuelve a mano. Un personaje inconsciente no puede usarlos.
-- **Mantenimiento** (sin efecto en el juego): comentarios del código cortos y en inglés; `release.sh` acepta la versión como argumento e incluye la carpeta `packs`; un `.gitignore` para restos de compilación y pruebas; resumen de reglas (`docs/reglas.md`), notas de combate (`docs/combate.md`) y guía de pruebas a mano en `docs/`; `scripts/build-packs.mjs` construye el compendio desde `packs/_source` y `scripts/check.mjs` lo valida.
+- **Mantenimiento** (sin efecto en el juego): comentarios del código cortos y en inglés; `release.sh` acepta la versión como argumento; un `.gitignore` para restos de compilación y pruebas; resumen de reglas (`docs/reglas.md`), notas de combate (`docs/combate.md`) y guía de pruebas a mano en `docs/`.
 - El botón de PX del resumen de fin de combate actualiza su texto al capturar a un personaje desde el resumen, y los campos de PG siguen legibles en fichas estrechas (las estadísticas se envuelven).
 
 ## [0.7.0] - Acciones fáciles, iniciativa por ataque, pergaminos y armas iniciales
