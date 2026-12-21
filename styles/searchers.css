@@ -53,7 +53,11 @@
 
 .sotu .sotu-stats input.locked { opacity: 0.6; cursor: not-allowed; }
 
-.sotu-welcome-window .window-content { overflow-y: auto; }
+/* Body scrolls on its own; the footer (checkbox + Close) stays visible */
+.sotu-welcome-window .window-content { overflow: hidden; }
+.sotu-welcome { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sotu-welcome-body { flex: 1; min-height: 0; overflow-y: auto; }
 .sotu-welcome h3 { margin: 12px 0 4px; }
 .sotu-welcome ol, .sotu-welcome ul { margin: 0; padding-left: 20px; }
-.sotu-welcome footer { margin-top: 12px; display: flex; justify-content: flex-end; }
+.sotu-welcome footer { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.sotu-welcome-hide { display: flex; align-items: center; gap: 6px; margin-right: auto; }

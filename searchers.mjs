@@ -32,8 +32,8 @@ Hooks.once("init", () => {
   // "decimals" only sets the displayed decimals
   CONFIG.Combat.initiative = { formula: "1d10 + @ac", decimals: 2 };
 
-  // Last version whose welcome box this client has seen
-  game.settings.register(SYSTEM_ID, "welcomeSeen", { scope: "client", config: false, type: String, default: "" });
+  // Version for which the GM hid the welcome window ("" = not hidden)
+  game.settings.register(SYSTEM_ID, "welcomeHidden", { scope: "world", config: false, type: String, default: "" });
 
   // Button in Configure Settings to reopen the welcome window (GM only)
   game.settings.registerMenu(SYSTEM_ID, "welcome", {
@@ -319,9 +319,8 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   });
 });
 
-// Welcome window for the GM, once per system version
-Hooks.once("ready", async () => {
-  if (!game.user.isGM || game.settings.get(SYSTEM_ID, "welcomeSeen") === game.system.version) return;
-  await game.settings.set(SYSTEM_ID, "welcomeSeen", game.system.version);
+// Welcome window for the GM on every entry until hidden for this version
+Hooks.once("ready", () => {
+  if (!game.user.isGM || game.settings.get(SYSTEM_ID, "welcomeHidden") === game.system.version) return;
   new SotuWelcome().render({ force: true });
 });

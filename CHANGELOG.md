@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [0.8.0] - Combat, prisoners and welcome
 
 ### Added
-- **Welcome**: a window for the GM the first time they enter after updating to a new version, in the language of the interface (Spanish or English): a quick start for creating monsters by hand, what is new in the version and where to find it, and the credits. It does not show again until the version changes, and it can be reopened from *Configure Settings* (*Welcome*). The system ships no compendium and no creatures.
+- **Welcome**: a window for the GM every time they enter, in the language of the interface (Spanish or English): a quick start for creating monsters by hand, what is new in the version and where to find it, and the credits. It has a "Do not show again" checkbox (saved for the world); a new version shows it again. It can also be reopened from *Configure Settings* (*Welcome*). The system ships no compendium and no creatures.
 - **Apply damage**: the damage roll of an attack shows an **Apply N to <target>** button that subtracts it from the target's HP. Only the GM can use it, once.
 - **Unconscious characters**: a character at 0 HP or less (once its HP have been rolled) gets the *Unconscious* status and "Unconscious" on the sheet (plus *Bleeding* and "Wounded" below 0).
 - **Unconscious characters are defeated in the Combat Tracker**: while at 0 HP or less, all the character's entries (also the extra ones from several attacks) are marked as defeated, without a skull, in every combat that has them; healing above 0 HP clears the mark. Note: Foundry only skips the turn of defeated combatants if the Combat Tracker setting to skip defeated is enabled; otherwise the entry is just shown struck through.
